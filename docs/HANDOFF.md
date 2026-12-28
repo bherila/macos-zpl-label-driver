@@ -1,4 +1,12 @@
-# M1 discard queue scripts read lpstat correctly — 2026-12-28 (latest)
+# Evidence after the installer sink — 2026-12-28 (latest)
+
+- #192 merged as `6c73074` and #193 as `285bd1d`. All 168 references across fifteen records matched on merged main and
+  their source bindings moved. The M2-AC12 benchmark was not measured again.
+  See the [receipt](validation/EVIDENCE-RESEAL-AFTER-INSTALLER-SINK-2026-12-28.md).
+- No acceptance row changed. Next for #129 is a package that installs and removes a discard queue. It makes an
+  installation possible, so merging it waits for the maintainer.
+
+# M1 discard queue scripts read lpstat correctly — 2026-12-28
 
 - `lpstat -v` leaves out the `file:` of a file address, on Linux and on hosted macOS 26. `m1-discard-file-sink.sh` and
   `check_m1_ipp_readback.py` expected it, so they would have refused a correct discard queue: the first would have stopped
