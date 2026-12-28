@@ -13,6 +13,9 @@
 #      cover device delivery?);
 #   5. uninstalls, snapshots again and diffs against the baseline (D19).
 #
+# Step 3 also subscribes to queue events and records whether the scheduler reports a new queue and
+# a modified one differently, which is what the installer needs to prove it created its queue (#129).
+#
 # It is not a product installer and its success qualifies no acceptance criterion.
 set -uo pipefail
 export LC_ALL=C
@@ -107,6 +110,50 @@ wait_for_scheduler_flush() {
   note "- printers.conf no longer names the spike queue ($(date +%s))."
 }
 
+# Queue events, read back over IPP. The scheduler's reply to a create request is the same whether it
+# made a queue or changed an existing one; its events are not expected to be.
+subscribe_to_queue_events() {
+  cat >"$out/subscribe.test" <<'IPP'
+{
+  OPERATION Create-Printer-Subscription
+  GROUP operation-attributes-tag
+  ATTR charset attributes-charset utf-8
+  ATTR language attributes-natural-language en
+  ATTR uri printer-uri "ipp://localhost/"
+  ATTR name requesting-user-name $user
+  GROUP subscription-attributes-tag
+  ATTR keyword notify-pull-method ippget
+  ATTR keyword notify-events printer-added,printer-modified,printer-deleted
+  ATTR integer notify-lease-duration 600
+  STATUS successful-ok
+  DISPLAY notify-subscription-id
+}
+IPP
+  cat >"$out/events.test" <<'IPP'
+{
+  OPERATION Get-Notifications
+  GROUP operation-attributes-tag
+  ATTR charset attributes-charset utf-8
+  ATTR language attributes-natural-language en
+  ATTR uri printer-uri "ipp://localhost/"
+  ATTR name requesting-user-name $user
+  ATTR integer notify-subscription-ids $subscription
+  STATUS successful-ok
+  DISPLAY notify-sequence-number
+  DISPLAY notify-subscribed-event
+  DISPLAY printer-name
+}
+IPP
+  /usr/bin/ipptool -tv ipp://localhost/ "$out/subscribe.test" >"$out/subscribe.log" 2>&1
+  subscription="$(sed -n 's/.*notify-subscription-id (integer) = \([0-9][0-9]*\).*/\1/p' "$out/subscribe.log" | tail -1)"
+  [[ -n "$subscription" ]] || run_fact 'queue event subscription FAILED' cat "$out/subscribe.log"
+}
+record_queue_events() {
+  [[ -n "$subscription" ]] || return 0
+  run_fact "$1" /usr/bin/ipptool -tv -d "subscription=$subscription" ipp://localhost/ "$out/events.test"
+}
+subscription=''
+
 note '## 2. Baseline snapshot'
 note ''
 snapshot "$out/before"
@@ -167,7 +214,17 @@ if sudo -n /bin/mkdir -m 0755 "$root" &&
   sudo -n /usr/bin/install -o root -g wheel -m 0644 "$work/$ppd_name" "$root/$ppd_name"; then
   installed=1
   run_fact 'cupstestppd' cupstestppd "$root/$ppd_name"
+  subscribe_to_queue_events
   run_fact 'lpadmin create' sudo -n /usr/sbin/lpadmin -p "$queue" -E -v "socket://127.0.0.1:$port" -P "$root/$ppd_name" -o printer-is-shared=false
+  record_queue_events 'queue events after creating a new queue (expect one printer-added)'
+  # The same request again modifies the queue. This is what losing a race for the name looks like.
+  subscribe_to_queue_events
+  run_fact 'lpadmin on the existing queue' sudo -n /usr/sbin/lpadmin -p "$queue" -E -v "socket://127.0.0.1:$port" -P "$root/$ppd_name" -o printer-is-shared=false
+  record_queue_events 'queue events after repeating the request (expect printer-modified, no printer-added)'
+  # A default option is a place to keep the installation's token that no settings pane shows.
+  run_fact 'install token stored as a default option' sudo -n /usr/sbin/lpadmin -p "$queue" -o labeldriver-install-default=spike-token
+  run_fact 'install token read back' bash -c "lpoptions -p '$queue' | tr ' ' '\\n' | grep '^labeldriver-install='"
+  run_fact 'installed PPD equals the planned one' sudo -n cmp "$root/$ppd_name" "/private/etc/cups/ppd/$queue.ppd"
   run_fact 'queue readback (lpstat -v)' lpstat -v "$queue"
 else
   note 'Install step FAILED; skipping the print probe.'

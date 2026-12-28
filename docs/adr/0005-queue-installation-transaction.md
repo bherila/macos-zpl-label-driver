@@ -182,6 +182,30 @@ declared surface in `docs/test-surfaces.json`, not a relabelled test Mac. `lpadm
 drivers are deprecated and "will stop working in a future version of CUPS", a long-term risk to the CUPS/PPD
 approach (D09) that is recorded here and not decided.
 
+## Amendment 2026-12-28 — proving that a queue was created
+
+Decision 3 requires the transaction to refuse an existing queue, and the model never completes on an
+`ambiguousCreateOrModify` result. `lpadmin -p` is create-or-modify and replies the same way for both, so
+an installer that relied on its reply could never complete.
+
+**B1. The scheduler's events supply the proof.** The sink opens an IPP pull subscription for
+`printer-added`, `printer-modified` and `printer-deleted`, sends the create request, then reads the events.
+Exactly one `printer-added` for the name and nothing else, in a record that starts at 1 with no gaps, is
+`exclusiveCreation`. Every other result is ambiguous, including a record that can't be read. If another
+administrator's queue appeared first, the scheduler reports `printer-modified` for ours. The rule is
+`SchedulerCreationEvidence` in `LabelCore`.
+
+**What was observed.** On Linux with CUPS 2.4.7, in an isolated scheduler: a new queue gave one
+`printer-added`, and a second request for the same name gave `printer-modified`. A default option set with
+`lpadmin -o name-default=value` read back, which gives the installation token a home, and the installed PPD
+was byte-identical to the one supplied. **Apple's scheduler has not been observed doing any of this.** The
+hosted spike now records all three. If it differs, B1 does not hold there and the model keeps refusing.
+
+**What this does not change.** It detects a lost race after the fact and does not prevent one: the other
+administrator's queue has been modified by then, and it is left in place for a person to inspect. The A3 lock
+still covers cooperating processes only, and removal is still not atomic against anyone else. No sink exists,
+nothing is installed, and the status above is unchanged.
+
 [#162]: https://github.com/bherila/macos-zpl-label-driver/issues/162
 
 [#80]: https://github.com/bherila/macos-zpl-label-driver/issues/80
