@@ -24,6 +24,7 @@ This builds, signs and installs the setup app and its preview worker. **It does 
 printer to the macOS Print dialog or send ZPL.** To test a preview, confirm the stock and
 tear-off settings that match your setup, then open `Fixtures/generated/native-vector.pdf`
 in the app. To replace a previous build, quit and move the existing app to the Trash first.
+Once a release is published, `make update` builds it from source and replaces the installed app.
 
 Use `make build` to build only, `make run` to try the freshly built app without installing,
 `make doctor` to check the build host, and `make test` to run the unit tests.

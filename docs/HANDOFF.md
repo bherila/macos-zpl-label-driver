@@ -1,4 +1,19 @@
-# Editor tests with LabelMerge PDFs, and #119 — 2026-12-28 (latest)
+# Update command and fresh queue names — 2026-12-28 (latest)
+
+- `make update` (M5.1) builds the latest published release from source and replaces the installed app. It
+  downloads no binary and replaces only an app built from unmodified, older source. There is no published release yet, so an update
+  from a real release has not been run.
+- For #129, ADR 0005 B1 and `FreshQueueName` settle how an install knows it created its queue: the name has 32
+  random hex digits. An IPP event subscription was tried first and Apple's scheduler does not support it.
+- Evidence: hosted `macos-26` build and tests at `9f371cf` (477 LabelMac tests and the temporary app replacement),
+  [run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374573719). 492 LabelCore and 315 Python tests
+  on Linux at `e348cee`. Scheduler probes [one](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374570509)
+  and [two](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52375312444), against a local listener. Both runs
+  are marked failed because the scheduler's own backup changes the before and after snapshot, as in November.
+- No sink, installer or package exists, and no acceptance row changed. All evidence records need a re-seal after
+  merge. Next, build the sink that conforms to `ManagedQueueInstallationSink` against a discard target (#129).
+
+# Editor tests with LabelMerge PDFs, and #119 — 2026-12-28
 
 - Source `629f1be` adds six synthetic PDFs drawn by LabelMerge's own code (`4fc0712`) and runs them through document
   opening, the editor model, the render worker and the packed bitmap. Thermal 4x6 opens assisted at native size.

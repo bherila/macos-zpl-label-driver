@@ -13,11 +13,15 @@
 #      cover device delivery?);
 #   5. uninstalls, snapshots again and diffs against the baseline (D19).
 #
+# The queue's name ends in 32 random hex digits, as the installer's will (ADR 0005 B1), so this also
+# shows that the scheduler takes a name of that length and prints through it.
+#
 # It is not a product installer and its success qualifies no acceptance criterion.
 set -uo pipefail
 export LC_ALL=C
 
-readonly queue='LabelPrinterDriver_SPIKE'
+queue="LabelPrinterDriver_SPIKE_$(/usr/bin/uuidgen | tr -d - | tr '[:upper:]' '[:lower:]')"
+readonly queue
 readonly root='/Library/Printers/LabelPrinterDriver-Spike'
 readonly filter="$root/spike-filter"
 readonly ppd_name='spike.ppd'
@@ -168,6 +172,10 @@ if sudo -n /bin/mkdir -m 0755 "$root" &&
   installed=1
   run_fact 'cupstestppd' cupstestppd "$root/$ppd_name"
   run_fact 'lpadmin create' sudo -n /usr/sbin/lpadmin -p "$queue" -E -v "socket://127.0.0.1:$port" -P "$root/$ppd_name" -o printer-is-shared=false
+  # A default option is a place to keep the installation's token that no settings pane shows.
+  run_fact 'install token stored as a default option' sudo -n /usr/sbin/lpadmin -p "$queue" -o labeldriver-install-default=spike-token
+  run_fact 'install token read back' bash -c "lpoptions -p '$queue' | tr ' ' '\\n' | grep '^labeldriver-install='"
+  run_fact 'installed PPD equals the planned one' sudo -n cmp "$root/$ppd_name" "/private/etc/cups/ppd/$queue.ppd"
   run_fact 'queue readback (lpstat -v)' lpstat -v "$queue"
 else
   note 'Install step FAILED; skipping the print probe.'

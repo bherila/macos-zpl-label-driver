@@ -1083,9 +1083,10 @@ public struct QueueInstallationTransaction {
     /// modified. An unknown, absent, unidentifiable or ambiguously acquired
     /// queue is residual, never success.
     ///
-    /// A seam built on `lpadmin` reports `ambiguousCreateOrModify`, so it never
-    /// reaches `completed` here. That is deliberate and is a finding for
-    /// ADR 0005, not a defect to relax.
+    /// `lpadmin` alone cannot tell creation from modification, so a seam that
+    /// trusts its reply reports `ambiguousCreateOrModify` and never reaches
+    /// `completed` here. What rules out an existing queue is a name nobody else
+    /// can have used; see `FreshQueueName` and ADR 0005 B1.
     public mutating func complete<Sink: QueueInstallationEffectSink>(
         using sink: inout Sink
     ) throws -> QueueInstallationOutcome {

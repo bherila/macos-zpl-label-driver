@@ -792,7 +792,9 @@ class CommittedClassificationTests(unittest.TestCase):
             for path in (surfaces.ROOT / 'scripts').iterdir()
             if path.is_file() and 'build-local-app.sh' in path.read_text(
                 encoding='utf-8', errors='ignore') and path.name != 'build-local-app.sh')
-        self.assertEqual(callers, ['scripts/ci-swift.sh'])
+        # update_local.py is the user's `make update`. It runs this same Darwin-only build and
+        # gathers no evidence, so it adds no portable way to reach M5-AC12.
+        self.assertEqual(callers, ['scripts/ci-swift.sh', 'scripts/update_local.py'])
         editor = (surfaces.ROOT / 'Packages/LabelMac/Tests/LabelMacTests/WorkflowEditorTests.swift').read_text()
         self.assertIn('testOriginalInkWithIdenticalAnalysisControlsPackedPreviewAndGraphic', editor)
         self.assertIn('testPathAndCommandLikeProfileValuesAreInert', editor)

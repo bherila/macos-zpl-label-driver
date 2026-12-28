@@ -182,6 +182,36 @@ declared surface in `docs/test-surfaces.json`, not a relabelled test Mac. `lpadm
 drivers are deprecated and "will stop working in a future version of CUPS", a long-term risk to the CUPS/PPD
 approach (D09) that is recorded here and not decided.
 
+## Amendment 2026-12-28 — proving that a queue was created
+
+Decision 3 requires the transaction to refuse an existing queue, and the model never completes on an
+`ambiguousCreateOrModify` result. `lpadmin -p` is create-or-modify and replies the same way for both, so
+an installer that relied on its reply could never complete.
+
+**B1. The queue's name is new each time.** The installer names its queue with a readable prefix and 32
+random hex digits. Nobody else can already have a queue with that name, so a successful create request
+created it. The rule is `FreshQueueName` in `LabelCore`. People see the queue's description, "Zebra GC420d"
+for example, and the name only in tools such as `lpstat`. Preconditions still refuse a name that is
+present, and completion still requires the installation token, destination and driver to read back.
+
+**B2. An update keeps the queue.** A second installation would get another name, and macOS would treat it as
+a different printer: the default-printer choice and the queue's saved presets would not follow. Replacing the
+filter must therefore leave the queue in place. No update path exists yet.
+
+**What was observed.** The first proposal was an IPP event subscription, because CUPS 2.4.7 on Linux reports
+`printer-added` for a new queue and `printer-modified` for an existing one. **Apple's scheduler refused it**:
+macOS 26.7.3 (25G342), CUPS 2.3.4, answered `Create-Printer-Subscriptions not supported` in a
+[hosted run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374570509) on 2026-12-28. In the
+same run a default option set with `lpadmin -o name-default=value` read back, which gives the installation
+token a home, and the installed PPD was byte-identical to the one supplied.
+A [second run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52375312444) created, printed
+through and removed a queue whose name ended in 32 random digits. Its listener was a local program, not a printer.
+
+**What this does not change.** An administrator who reads the new name and changes the queue is still possible;
+the token, destination and driver checks are what catch that. The A3 lock still covers cooperating processes
+only, and removal is still not atomic against anyone else. No sink exists, nothing is installed, and the
+status above is unchanged.
+
 [#162]: https://github.com/bherila/macos-zpl-label-driver/issues/162
 
 [#80]: https://github.com/bherila/macos-zpl-label-driver/issues/80
