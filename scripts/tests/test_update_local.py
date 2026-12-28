@@ -117,6 +117,17 @@ class UpdateTests(unittest.TestCase):
                     self.update()
                 self.assertEqual(self.installs, [])
 
+    def test_refuses_an_app_with_changes_the_release_does_not_have(self):
+        self.git(self.checkout, "checkout", "-q", "-b", "local", self.old)
+        (self.checkout / "file").write_text("local")
+        self.git(self.checkout, "commit", "-qam", "local")
+        for revision in (self.git(self.checkout, "rev-parse", "--short=12", "HEAD"), f"{self.old[:12]}-modified"):
+            with self.subTest(revision=revision):
+                self.install_app(revision)
+                with self.assertRaisesRegex(updater.UpdateError, "changes that are not in v1.2.0"):
+                    self.update()
+                self.assertEqual(self.installs, [])
+
     def test_refuses_a_tag_outside_main(self):
         self.git(self.project, "checkout", "-q", "-b", "side", self.old)
         self.git(self.project, "tag", "v9.0.0", self.commit("side"))

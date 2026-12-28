@@ -122,6 +122,10 @@ def refusal_to_replace(repository: Path, installed: str | None, commit: str, tag
         return f"Already up to date: {tag} is installed."
     if is_ancestor(repository, commit, revision):
         return f"The installed app ({installed}) is newer than or modified from the latest release, {tag}."
+    if match[2] or not is_ancestor(repository, revision, commit):
+        raise UpdateError(
+            f"The installed app was built from {installed}, which has changes that are not in {tag}. "
+            "Move the app to the Trash to install the release instead.")
     return None
 
 
