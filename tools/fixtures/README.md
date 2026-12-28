@@ -77,3 +77,20 @@ barcode readability after our yet-to-be-built renderer or at the printer.
 The validation report records actual raster dimensions so UserUnit behavior
 cannot be inferred from a DPI flag alone. Future renderer comparisons must assert
 physical dimensions independently.
+
+## LabelMerge output
+
+`Fixtures/labelmerge/` holds PDFs drawn by LabelMerge's own `labelsPdf` and `imagePdf`, not by this
+generator. Regeneration needs a LabelMerge checkout with its dependencies installed; it reads that
+checkout and never writes to it. `--check` compares the committed bytes, so use it with the recorded
+commit:
+
+```sh
+node tools/fixtures/labelmerge/generate.mjs --labelmerge ../labelmerge --check
+node tools/fixtures/labelmerge/generate.mjs --labelmerge ../labelmerge --replace
+```
+
+The only override is pdf-lib's timestamp, fixed so the output is reproducible. The one-up reference
+for Avery 5164 uses the same job and code with single-label sheet geometry, because LabelMerge has no
+4 x 3 1/3 inch thermal stock. Not covered: Noto Sans embedding for text outside Windows-1252, printer
+alignment offsets, repeated return-address sheets and calibration sheets.

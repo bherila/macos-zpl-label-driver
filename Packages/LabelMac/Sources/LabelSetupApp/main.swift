@@ -16,16 +16,18 @@ final class SetupAppController: ObservableObject {
     var printerSetup: ReferencePrinterSetupModel? { printerDefaults?.setup }
     let usbDiscovery = USBRegistryDiscoveryModel()
     let finishingJobs: FinishingInspectionModel
-    let previewWorkerExecutable = (Bundle.main.executableURL?.deletingLastPathComponent()
-        ?? Bundle.main.bundleURL.appending(path: "Contents/MacOS"))
-        .appending(path: "label-render-worker")
+    let previewWorkerExecutable: URL
 
-    init() {
+    /// Tests supply both locations, so they never open the user's saved workflows.
+    init(supportDirectory: URL? = nil, workerExecutable: URL? = nil) {
+        previewWorkerExecutable = workerExecutable ?? (Bundle.main.executableURL?.deletingLastPathComponent()
+            ?? Bundle.main.bundleURL.appending(path: "Contents/MacOS"))
+            .appending(path: "label-render-worker")
         finishingJobs = FinishingInspectionModel(workerExecutable: previewWorkerExecutable)
         scratchWarning = OfflineRenderWorkerProcess.scratchRecoveryWarning()
         do {
             let setup = try ReferencePrinterSetupModel.gc420dUSB()
-            let support = try FileManager.default.url(
+            let support = try supportDirectory ?? FileManager.default.url(
                 for: .applicationSupportDirectory,
                 in: .userDomainMask,
                 appropriateFor: nil,
