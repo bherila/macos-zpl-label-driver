@@ -59,7 +59,7 @@ them. Two of the three run on **every** pull request and push; only the macOS jo
 | `portable-ubuntu-arm64` | `ubuntu-24.04-arm` | always | `swift test --package-path Packages/LabelCore`, `python3 scripts/run-accelerator-checks.py` |
 | `swift-macos-arm64` | `macos-26` | only when `scripts/ci_scope.py` classifies the diff as Swift-affecting | `bash scripts/ci-swift.sh` |
 
-`portable-ubuntu-arm64` installs `libcups2-dev` and then runs the portable suite in **debug only**.
+`portable-ubuntu-arm64` installs `libcups2-dev` and the CUPS scheduler, then runs the portable suite in **debug only**.
 The release-configuration pass (`run-accelerator-checks.py --configuration release`) is a second full
 compile of the package, and it stays inside `scripts/ci-swift.sh` on macOS rather than being repeated
 here.
@@ -196,6 +196,20 @@ a baseline taken before install (D19). The step summary and a three-day artifact
 The script refuses to run anywhere except a GitHub-hosted macOS runner (`GITHUB_ACTIONS=true`,
 `RUNNER_ENVIRONMENT=github-hosted`, Darwin); `scripts/tests/test_hosted_queue_spike.py` covers that
 guard. Never run it on your own Mac. It is diagnostic and qualifies no acceptance criterion.
+
+## Scheduler queue tests
+
+`LabelScheduler` holds the installer's code for creating, reading back and removing a print queue. Its tests
+that need a real scheduler are skipped by `swift test` and run through one script:
+
+```sh
+bash scripts/test-scheduler-queue.sh
+```
+
+On Linux it needs the `cups-daemon` and `cups-client` packages. It starts a private scheduler in a temporary
+directory and leaves the system's alone. On macOS it uses the system's scheduler, so it refuses to run
+anywhere but a GitHub-hosted runner; the manual *Hosted queue spike* workflow runs it there. Every queue it
+makes discards its jobs.
 
 ## Before you commit
 

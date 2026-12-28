@@ -212,6 +212,16 @@ the token, destination and driver checks are what catch that. The A3 lock still 
 only, and removal is still not atomic against anyone else. No sink exists, nothing is installed, and the
 status above is unchanged.
 
+**B3. The scheduler half of the sink (added 2026-12-28).** `LabelScheduler` creates, reads back and removes one
+queue. It can only create a queue that discards its jobs: a USB destination is refused until D24's
+serial-less address has been tried on the test Mac. It reads over the scheduler's local socket with IPP, so
+"no such queue" is the scheduler's own answer and any other failure is unknown. It writes with `lpadmin`,
+which sends the destination, driver and token in one request. A new queue is stopped and rejects jobs. To
+remove one it first stops new jobs, then compares token, destination, driver and filter again; if the queue has
+jobs or differs, it accepts jobs again as before and is kept. The deletion that follows is still a separate request, so
+an administrator could change the queue in between. The half that writes files does not exist yet, so nothing can
+be installed.
+
 [#162]: https://github.com/bherila/macos-zpl-label-driver/issues/162
 
 [#80]: https://github.com/bherila/macos-zpl-label-driver/issues/80
