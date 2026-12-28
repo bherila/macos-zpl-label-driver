@@ -350,6 +350,7 @@
       "hardwareValidation": "not-run",
       "releaseValidation": "not-run",
       "evidence": [
+        "Merged #185 at fa97b1b. All four checks passed. Rebound ten records after checking 102 references. See docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md. No queue or hardware acceptance.",
         "51dcd7adccf7 local offline app make install: temporary copy, signatures, collision and symlink refusals passed on Apple Silicon. No queue, GUI or physical acceptance. See docs/HANDOFF.md.",
         "docs/validation/M5-SETUP-APP-LOCAL-SIGNING-2026-09-15.md (75c2aee bounded SwiftUI app host and original-PDF workflow bootstrap; M5-AC12 automated pass, all install/scheduler/Gatekeeper/hardware rows remain open)",
         "docs/validation/M5-OFFLINE-DIAGNOSTICS-2026-09-16.md (9691a61 actual setup-app user-initiated copy, fixed bounded state flags excluding document/identity/path/error data; three focused tests and full local 67/173/247 debug/release gate passed exit 0 with accelerator/independent/inert/signature/packaged checks; 97c8a1c UI-only system clipboard notice correction passed three focused and rebuilt-app/signature/packaged checks; own hosted/review pending; GUI clipboard and diagnostic/accessibility acceptance NOT RUN)",
