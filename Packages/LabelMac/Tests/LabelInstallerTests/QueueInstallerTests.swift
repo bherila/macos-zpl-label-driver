@@ -139,6 +139,21 @@ final class QueueInstallerTests: XCTestCase {
         }
     }
 
+    func testAReceiptCannotNameAnotherFolder() throws {
+        _ = try installer().install(from: payload)
+        let other = parent.appendingPathComponent("Other"), receipt = root.appendingPathComponent("OWNERSHIP")
+        let text = try String(contentsOf: receipt, encoding: .utf8)
+        XCTAssertTrue(text.contains(root.path))
+        try Data(text.replacingOccurrences(of: root.path, with: other.path).utf8).write(to: receipt)
+        XCTAssertEqual(chmod(receipt.path, 0o644), 0)
+        // The other folder fits the receipt exactly, so only its name can stop the uninstall.
+        try FileManager.default.copyItem(at: root, to: other)
+        expectManualCheck { try installer().uninstall() }
+        XCTAssertEqual(try names(other).count, 3)
+        XCTAssertEqual(try names(root).count, 3)
+        XCTAssertNotNil(scheduler.queue)
+    }
+
     func testAChangedFileStopsTheUninstall() throws {
         _ = try installer().install(from: payload)
         try Data("changed".utf8).write(to: root.appendingPathComponent("label.ppd"))

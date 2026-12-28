@@ -1,4 +1,34 @@
-# Installer sink for a discard queue — 2026-12-28 (latest)
+# Test queue package and uninstaller — 2026-12-28 (latest)
+
+- For #129, `scripts/make-test-queue-pkg.sh` builds an unsigned Installer package for one queue that **discards every job**,
+  with an uninstaller that works without the app or the package. ADR 0005 B4 says how it behaves, `BUILDING.md` how to use
+  it. A printer destination is still refused. It is the first thing here that can change a real Mac, so **merging it and
+  installing it both wait for the maintainer**.
+- At `ea2c591` the package was installed, refused a second time, uninstalled and installed again on a hosted Mac
+  ([run 52396529712](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52396529712)), and the hosted `macos-26`
+  build and tests passed. Later runs are listed in [#194](https://github.com/bherila/macos-zpl-label-driver/pull/194).
+- Not run: a real Mac, the Installer window, Gatekeeper and SIP (hosted Macs have it off), and a job printed through the
+  queue. No acceptance row changed. All evidence records need a re-seal after merge.
+- Next, on the test Mac: open the package in Installer, uninstall it, and see whether the `usb` backend finds the GC420d
+  without a serial number (D24). A printer destination and the product's filter come after that.
+
+# Evidence after the installer sink — 2026-12-28
+
+- #192 merged as `6c73074` and #193 as `285bd1d`. All 168 references across fifteen records matched on merged main and
+  their source bindings moved. The M2-AC12 benchmark was not measured again.
+  See the [receipt](validation/EVIDENCE-RESEAL-AFTER-INSTALLER-SINK-2026-12-28.md).
+- No acceptance row changed. Next for #129 is a package that installs and removes a discard queue. It makes an
+  installation possible, so merging it waits for the maintainer.
+
+# M1 discard queue scripts read lpstat correctly — 2026-12-28
+
+- `lpstat -v` leaves out the `file:` of a file address, on Linux and on hosted macOS 26. `m1-discard-file-sink.sh` and
+  `check_m1_ipp_readback.py` expected it, so they would have refused a correct discard queue: the first would have stopped
+  its installation halfway and then refused to remove the queue. Neither has a recorded run against a real queue.
+- Checked with replayed output only. No queue was installed, and no acceptance row changed. All evidence records need a
+  re-seal after merge.
+
+# Installer sink for a discard queue — 2026-12-28
 
 - For #129, `LabelInstaller` puts the driver files and one queue in place and removes them again, and
   `LabelScheduler` holds its queue half. ADR 0005 B3 says how it behaves and what it does not guarantee. It

@@ -94,7 +94,8 @@ queue_state() {
 }
 
 queue_uri_matches() {
-  controlled_lpstat -v "$queue" 2>/dev/null | /usr/bin/grep -Fqx "device for $queue: $uri"
+  # lpstat leaves out the "file:" of a file address and prints every other scheme.
+  controlled_lpstat -v "$queue" 2>/dev/null | /usr/bin/grep -Fqx "device for $queue: ${uri#file:}"
 }
 
 remove_queue() { controlled_lpadmin -x "$queue"; }
