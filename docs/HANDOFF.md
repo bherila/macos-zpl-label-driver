@@ -1,4 +1,19 @@
-# Evidence after offline recovery and editor checks — 2026-12-28 (latest)
+# Update command and fresh queue names — 2026-12-28 (latest)
+
+- `make update` (M5.1) builds the latest published release from source and replaces the installed app. It
+  downloads no binary and refuses an older or unknown build. There is no published release yet, so an update
+  from a real release has not been run.
+- For #129, ADR 0005 B1 and `FreshQueueName` settle how an install knows it created its queue: the name has 32
+  random hex digits. An IPP event subscription was tried first and Apple's scheduler does not support it.
+- Evidence: hosted `macos-26` build and tests at `9f371cf` (477 LabelMac tests and the temporary app replacement),
+  [run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374573719). 492 LabelCore and 315 Python tests
+  on Linux at `e348cee`. Scheduler probes [one](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374570509)
+  and [two](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52375312444), against a local listener. Both runs
+  are marked failed because the scheduler's own backup changes the before and after snapshot, as in November.
+- No sink, installer or package exists, and no acceptance row changed. All evidence records need a re-seal after
+  merge. Next, build the sink that conforms to `ManagedQueueInstallationSink` against a discard target (#129).
+
+# Evidence after offline recovery and editor checks — 2026-12-28
 
 - Merged #187 as `7e9a32f2b7c9201aa0c16741751736fa6eeee05d`. All 102 prior references matched.
   Ten records rebound, four new automated records and a release benchmark for #130.

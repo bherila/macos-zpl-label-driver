@@ -204,6 +204,8 @@ macOS 26.7.3 (25G342), CUPS 2.3.4, answered `Create-Printer-Subscriptions not su
 [hosted run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374570509) on 2026-12-28. In the
 same run a default option set with `lpadmin -o name-default=value` read back, which gives the installation
 token a home, and the installed PPD was byte-identical to the one supplied.
+A [second run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52375312444) created, printed
+through and removed a queue whose name ended in 32 random digits. Its listener was a local program, not a printer.
 
 **What this does not change.** An administrator who reads the new name and changes the queue is still possible;
 the token, destination and driver checks are what catch that. The A3 lock still covers cooperating processes
