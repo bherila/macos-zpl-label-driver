@@ -1,4 +1,23 @@
-# Evidence after the offline app install — 2026-12-27 (latest)
+# Offline queue recovery and editor checks — 2026-12-28 (latest)
+
+- Source `4b1e32988d03` advances #162 and #129. The coordinator holds a single management lock
+  across capture, installation and rollback or a recovery pass. Recovery requires a matching
+  receipt and independent inventory and refuses unknown or outstanding jobs on a present queue.
+  The descriptor-relative journal and process lock were tested in temporary directories.
+  Only cooperating writers are serialized. A scheduler adapter must still protect queue creation,
+  jobs and teardown against external changes. No privileged integration or device access.
+- For #130 the editor tests pin the original PDF, packed preview, graphic bytes and profile
+  identifiers. A centered 4×6 region on Letter excludes trim marks and matches native stock.
+  AppKit split panes passed first layout and resize checks. #119 and #133 still need observation
+  in the running app. Invalid signing arguments are now rejected before platform detection.
+- Apple Silicon, macOS 27.3.1, Swift 6.4.4. Preflight, whole manifest, 302 Python, 488 LabelCore
+  and 477 LabelMac debug tests passed. Removing the intent, lock lifetime, root identity or receipt
+  comparison checks, substituting preview data for original bytes, changing the profile filename,
+  shifting the trim or clearing the PBM each failed its targeted test. Originals restored.
+- Next, recheck all evidence hashes and measure the release benchmark on merged main.
+  GUI acceptance, a real installation and physical output remain unverified.
+
+# Evidence after the offline app install — 2026-12-27
 
 - [#185](https://github.com/bherila/macos-zpl-label-driver/pull/185) merged as `fa97b1b`.
   All four checks passed. All 102 references across ten records matched on merged main.
