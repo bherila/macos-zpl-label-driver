@@ -53,6 +53,9 @@ public struct MacQueueInstallationLock: QueueInstallationLock {
     /// Anything else in it stops the removal of the folder. Whoever was waiting for the lock is
     /// refused, because the folder it checks is gone.
     ///
+    /// The other file goes last. It is the uninstaller, so until then an interrupted removal can be
+    /// run again, and after that only the empty folder is left, which the package clears itself.
+    ///
     /// - Parameter check: runs while the lock is held, before anything is removed.
     package func removeFolder(containing companion: String, after check: () throws -> Void) throws {
         try withExclusiveAccess {
@@ -65,7 +68,7 @@ public struct MacQueueInstallationLock: QueueInstallationLock {
             guard Set(entries).isSubset(of: [companion, lock]) else {
                 throw PhysicalDeviceLeaseError.unsafeLockFile
             }
-            for name in [companion, lock] where unlinkat(fd, name, 0) != 0 && errno != ENOENT {
+            for name in [lock, companion] where unlinkat(fd, name, 0) != 0 && errno != ENOENT {
                 throw PhysicalDeviceLeaseError.systemFailure
             }
             guard rmdir(directory.path) == 0 else { throw PhysicalDeviceLeaseError.systemFailure }

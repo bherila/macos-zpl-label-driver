@@ -96,6 +96,8 @@ if "$tool" uninstall 2>/dev/null; then fail 'it uninstalled without administrato
 sudo -n "$tool" uninstall || fail 'it did not uninstall'
 unchanged 'uninstalling restores the system'
 
+# What an uninstall leaves if it is interrupted at its last step.
+sudo -n mkdir -m 700 "$support"
 install_package "$package" || fail 'it did not install again'
 seen_in_snapshot "$(test_queue)"
 sudo -n "$tool" uninstall || fail 'it did not uninstall again'

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -46,10 +47,29 @@ class QueuePackageScriptTests(unittest.TestCase):
         self.assertIn(f'"$support/{name}"', build)
         self.assertIn(f"for path in {support} {root}; do", (SCRIPTS / "pkg/preinstall").read_text())
         self.assertIn(f"exec {support}/{name} install", (SCRIPTS / "pkg/postinstall").read_text())
-        self.assertIn(f"'{support}'", (SCRIPTS / "pkg/distribution.xml").read_text())
+        self.assertIn(f"rmdir {support} ", (SCRIPTS / "pkg/preinstall").read_text())
+        self.assertIn(f"'{root}'", (SCRIPTS / "pkg/distribution.xml").read_text())
         for file in ("labelcapture-filter", "label.ppd"):
             self.assertIn(f'"/{file}"', tool)
             self.assertIn(f'"$work/scripts/payload/{file}"', build)
+
+    def test_a_failed_build_is_not_replaced_by_an_older_program(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            checkout = Path(temporary) / "checkout"
+            shims = Path(temporary) / "shims"
+            (checkout / "scripts").mkdir(parents=True)
+            shims.mkdir()
+            shutil.copy(SCRIPTS / "make-test-queue-pkg.sh", checkout / "scripts")
+            for name, body in {
+                "uname": '[ "$1" = -m ] && echo arm64 || echo Darwin', "git": "echo 1",
+                "xcrun": 'case "$*" in *--show-bin-path) echo /old;; *) exit 1;; esac',
+            }.items():
+                (shims / name).write_text(f"#!/bin/sh\n{body}\n")
+                (shims / name).chmod(0o755)
+            result = subprocess.run(["bash", str(checkout / "scripts/make-test-queue-pkg.sh")], capture_output=True,
+                                    env={"PATH": f"{shims}:/usr/bin:/bin"}, timeout=30)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((checkout / "artifacts").exists())
 
     def test_preinstall_accepts_only_the_running_system(self):
         script = SCRIPTS / "pkg/preinstall"

@@ -4,6 +4,9 @@ if [ "$3" != / ]; then
   echo 'The label test queue can only be installed on the running system.' >&2
   exit 1
 fi
+# Uninstalling deletes the uninstaller and then its empty folder. If it was interrupted in between,
+# the empty folder is all that is left. rmdir removes nothing else.
+rmdir /Library/Printers/LabelPrinterDriver-Coordination 2>/dev/null
 for path in /Library/Printers/LabelPrinterDriver-Coordination /Library/Printers/LabelPrinterDriver-TestQueue; do
   if [ -e "$path" ] || [ -L "$path" ]; then
     echo "$path already exists. Uninstall the label test queue first." >&2

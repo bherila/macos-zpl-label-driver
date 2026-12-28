@@ -7,7 +7,7 @@
   <installation-check script="notInstalledYet()"/>
   <script><![CDATA[
     function notInstalledYet() {
-      if (!system.files.fileExistsAtPath('/Library/Printers/LabelPrinterDriver-Coordination')) return true;
+      if (!system.files.fileExistsAtPath('/Library/Printers/LabelPrinterDriver-TestQueue')) return true;
       my.result.title = 'Already installed';
       my.result.message = 'Uninstall the label test queue first. BUILDING.md says how.';
       my.result.type = 'Fatal';

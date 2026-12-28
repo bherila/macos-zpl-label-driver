@@ -13,9 +13,12 @@ id='io.github.bherila.macos-zpl-label-driver.test-queue'
 root='/Library/Printers/LabelPrinterDriver-TestQueue'
 version="0.0.$(git rev-list --count HEAD)"
 export MACOSX_DEPLOYMENT_TARGET=26.0
+# Bash ignores errexit inside $( ), so a failed build must return, or an older program would be packaged.
 built() {
-  xcrun swift build --package-path "Packages/$1" --configuration release --product "$2" >&2
-  echo "$(xcrun swift build --package-path "Packages/$1" --configuration release --show-bin-path)/$2"
+  local folder
+  xcrun swift build --package-path "Packages/$1" --configuration release --product "$2" >&2 || return 1
+  folder="$(xcrun swift build --package-path "Packages/$1" --configuration release --show-bin-path)" || return 1
+  echo "$folder/$2"
 }
 filter="$(built LabelCore labelcapture-filter)"
 tool="$(built LabelMac label-queue-installer)"
