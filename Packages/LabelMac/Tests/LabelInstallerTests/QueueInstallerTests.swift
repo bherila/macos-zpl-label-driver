@@ -130,7 +130,8 @@ final class QueueInstallerTests: XCTestCase {
         let name = try installer().install(from: payload)
         let receipt = root.appendingPathComponent("OWNERSHIP")
         let text = try String(contentsOf: receipt, encoding: .utf8)
-        for other in ["Office", "LabelTestQueue_office", name.uppercased()] {
+        // Each breaks one rule only: the prefix, the length, the digits.
+        for other in ["OtherTestQueue_" + name.suffix(32), name + "0", name.dropLast() + "g"] {
             try Data(text.replacingOccurrences(of: "queue=\(name)\n", with: "queue=\(other)\n").utf8).write(to: receipt)
             XCTAssertEqual(chmod(receipt.path, 0o644), 0)
             expectManualCheck { try installer().uninstall() }
@@ -146,12 +147,20 @@ final class QueueInstallerTests: XCTestCase {
         XCTAssertTrue(text.contains(root.path))
         try Data(text.replacingOccurrences(of: root.path, with: other.path).utf8).write(to: receipt)
         XCTAssertEqual(chmod(receipt.path, 0o644), 0)
-        // The other folder fits the receipt exactly, so only its name can stop the uninstall.
+        // The other folder fits the receipt exactly and no queue disagrees, so only its name can stop this.
         try FileManager.default.copyItem(at: root, to: other)
+        scheduler.queue = nil
         expectManualCheck { try installer().uninstall() }
         XCTAssertEqual(try names(other).count, 3)
         XCTAssertEqual(try names(root).count, 3)
-        XCTAssertNotNil(scheduler.queue)
+    }
+
+    func testTheUninstallerStaysWhileTheFilesDo() throws {
+        // As if another installation finished after this one's files were removed.
+        _ = try installer().install(from: payload)
+        expect(.alreadyInstalled) { try installer().removeSupport() }
+        XCTAssertTrue(try names(support).contains(QueueInstaller.toolName))
+        XCTAssertEqual(timesForgotten, 0)
     }
 
     func testAChangedFileStopsTheUninstall() throws {
