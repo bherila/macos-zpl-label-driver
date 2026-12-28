@@ -1,4 +1,20 @@
-# Evidence after offline recovery and editor checks — 2026-12-28 (latest)
+# Editor tests with LabelMerge PDFs, and #119 — 2026-12-28 (latest)
+
+- Source `629f1be` adds six synthetic PDFs drawn by LabelMerge's own code (`4fc0712`) and runs them through document
+  opening, the editor model, the render worker and the packed bitmap. Thermal 4x6 opens assisted at native size.
+  Letter proofs crop to the native label without the cut marks. All six Avery 5164 labels match their one-up pages.
+  The proof has no label border, so assisted opening refuses it and it needs the manual workflow.
+- #119 did not reproduce on hosted macOS 26.7.3, also not with the editor pane from before #118. It was seen on 27.0,
+  which was not tested, so it stays open. No layout code changed. `SetupWindowLayoutTests` checks every run-loop
+  commit in real windows, so it guards against this kind of fault but is not proof of a fix.
+- Evidence: hosted `macos-26` [run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374624898), 482 LabelMac
+  and 488 LabelCore tests in debug and release. Mutations in [A](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52370365779)
+  and [B](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52372492304) failed the new tests. The cut-mark ink check and
+  the window test's column-overlap and list-paint checks were not proved by mutation.
+- No acceptance row changed. Next, a person opens a PDF through the real open panel on macOS 27 (#119, #133).
+  Evidence records need a re-seal after merge.
+
+# Evidence after offline recovery and editor checks — 2026-12-28
 
 - Merged #187 as `7e9a32f2b7c9201aa0c16741751736fa6eeee05d`. All 102 prior references matched.
   Ten records rebound, four new automated records and a release benchmark for #130.

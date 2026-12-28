@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -43,5 +44,29 @@ def validate(root=ROOT):
             if b'<script' in data or b'http://' in data.replace(b'http://www.w3.org/2000/svg',b'') or b'https://' in data: raise ValueError('Unexpected external/active fixture asset')
     if not pdfs or not html or not annotation_form or not encrypted_input: raise ValueError('Missing concrete fixtures')
     return pdfs,pages,html
+
+def validate_labelmerge(root=ROOT):
+    """PDFs produced by LabelMerge's own code. Every file present must be listed, and the reverse."""
+    directory=root/'Fixtures/labelmerge'
+    manifest=json.loads((directory/'manifest.json').read_text())
+    if manifest['schemaVersion'] != 1: raise ValueError('Unsupported LabelMerge fixture schema')
+    if manifest['license'] != 'MIT' or manifest['physicalQualification'] != 'not-run': raise ValueError('Unexpected LabelMerge fixture claim')
+    source=manifest['source']
+    if source['repository'] != 'https://github.com/bherila/labelmerge' or not re.fullmatch('[0-9a-f]{40}',source['commit']): raise ValueError('LabelMerge source commit is not recorded')
+    seen=set();pages=0
+    for f in manifest['fixtures']:
+        name=f['path'].removeprefix('Fixtures/labelmerge/')
+        if not re.fullmatch(r'[a-z0-9-]+\.pdf',name) or name in seen: raise ValueError('Duplicate/escaping LabelMerge fixture')
+        seen.add(name);pages+=f['pageCount'];data=(directory/name).read_bytes()
+        if len(data)!=f['bytes'] or hashlib.sha256(data).hexdigest()!=f['sha256']: raise ValueError('LabelMerge fixture content differs from committed manifest')
+        if not data.startswith(b'%PDF-') or b'%%EOF' not in data[-30:]: raise ValueError('LabelMerge PDF envelope mismatch')
+        width,height=f['pageSize']
+        if f['pageCount']<1 or not f['labels']: raise ValueError('LabelMerge fixture describes no label')
+        for x,y,w,h in f['labels']:
+            if not all(math.isfinite(v) for v in (x,y,w,h)) or x<0 or y<0 or w<=0 or h<=0 or x+w>width or y+h>height: raise ValueError('LabelMerge label lies outside its page')
+    present={p.name for p in directory.iterdir()}-{'manifest.json'}
+    if present!=seen: raise ValueError('LabelMerge fixture directory and manifest disagree')
+    return len(seen),pages
 if __name__=='__main__':
     p,n,h=validate();print(f'Fixture integrity: {p} PDFs / {n} pages + {h} standalone HTML files')
+    p,n=validate_labelmerge();print(f'LabelMerge fixture integrity: {p} PDFs / {n} pages')

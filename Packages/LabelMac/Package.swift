@@ -20,7 +20,7 @@ let package = Package(
         .executableTarget(name: "LabelRenderWorker", dependencies: ["LabelMac"]),
         .executableTarget(name: "LabelSetupApp", dependencies: ["LabelMac"]),
         .executableTarget(name: "WorkerSupervisionFixture", dependencies: ["LabelMac"]),
-        .testTarget(name: "LabelMacTests", dependencies: ["LabelMac"]),
+        .testTarget(name: "LabelMacTests", dependencies: ["LabelMac", "LabelSetupApp"]),
     ],
     swiftLanguageModes: [.v6]
 )

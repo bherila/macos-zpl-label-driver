@@ -20,7 +20,7 @@ jobs:
   arm:
     name: candidate-${{ matrix.runner }}-arm64
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +40,7 @@ jobs:
     name: candidate-macos-26-intel
     if: inputs.include_intel
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       EXPECTED_ARCH: x86_64
       MACOSX_DEPLOYMENT_TARGET: "26.0"
