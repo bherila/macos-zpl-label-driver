@@ -5,7 +5,7 @@
       "acceptanceID": "M2-AC04",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/BitmapLayout.swift",
@@ -34,8 +34,8 @@
           "sha256": "d4a4d440352af1d41681f929dccab411588a5f8a5327c11c8c837cb685f696a1"
         },
         {
-          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md",
-          "sha256": "fa13f3b80b768d04866b522973d0f83c3bf8405d29c38bc1c1350644aed767b1"
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     },
@@ -43,7 +43,7 @@
       "acceptanceID": "M2-AC13",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/PhysicalGeometry.swift",
@@ -124,8 +124,8 @@
           "sha256": "d4a4d440352af1d41681f929dccab411588a5f8a5327c11c8c837cb685f696a1"
         },
         {
-          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md",
-          "sha256": "fa13f3b80b768d04866b522973d0f83c3bf8405d29c38bc1c1350644aed767b1"
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     },
@@ -133,7 +133,7 @@
       "acceptanceID": "M3-AC03",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ZPLControlProtocolCoverage.swift",
@@ -182,8 +182,8 @@
           "sha256": "3445d1f5366ccfe3e5a6ea5a51bf1a39661da65df72e43d81154db25ca6dc4a2"
         },
         {
-          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md",
-          "sha256": "fa13f3b80b768d04866b522973d0f83c3bf8405d29c38bc1c1350644aed767b1"
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     },
@@ -191,7 +191,7 @@
       "acceptanceID": "M2-AC05",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelMac/Sources/LabelMac/WorkerBitmapBinding.swift",
@@ -240,8 +240,8 @@
           "sha256": "3445d1f5366ccfe3e5a6ea5a51bf1a39661da65df72e43d81154db25ca6dc4a2"
         },
         {
-          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md",
-          "sha256": "fa13f3b80b768d04866b522973d0f83c3bf8405d29c38bc1c1350644aed767b1"
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     },
@@ -249,7 +249,7 @@
       "acceptanceID": "M4-AC03",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/LabelOrderPlan.swift",
@@ -286,8 +286,8 @@
           "sha256": "197dbee5a598c211323efa537e755611e38a2094741b213f571aaf3e29feb0ab"
         },
         {
-          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md",
-          "sha256": "fa13f3b80b768d04866b522973d0f83c3bf8405d29c38bc1c1350644aed767b1"
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     },
@@ -295,7 +295,7 @@
       "acceptanceID": "M4-AC04",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ExtractionPlan.swift",
@@ -328,8 +328,8 @@
           "sha256": "197dbee5a598c211323efa537e755611e38a2094741b213f571aaf3e29feb0ab"
         },
         {
-          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md",
-          "sha256": "fa13f3b80b768d04866b522973d0f83c3bf8405d29c38bc1c1350644aed767b1"
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     },
@@ -337,7 +337,7 @@
       "acceptanceID": "M4-AC05",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ExtractionPlan.swift",
@@ -366,8 +366,8 @@
           "sha256": "197dbee5a598c211323efa537e755611e38a2094741b213f571aaf3e29feb0ab"
         },
         {
-          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md",
-          "sha256": "fa13f3b80b768d04866b522973d0f83c3bf8405d29c38bc1c1350644aed767b1"
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     },
@@ -375,7 +375,7 @@
       "acceptanceID": "M2-AC09",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/BitmapLayout.swift",
@@ -421,7 +421,7 @@
       "acceptanceID": "M4-AC02",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/PDFPageGeometry.swift",
@@ -475,7 +475,7 @@
       "acceptanceID": "M4-AC13",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "fa97b1b625bf6da65f8d9e97cf58da6d2bb0f4ff",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ReferenceWorkflows.swift",
@@ -506,6 +506,320 @@
         {
           "path": "docs/validation/M2-M4-HOSTED-MACOS-EVIDENCE-2026-11-10.md",
           "sha256": "7f9c99f48307aa50b857e8c2c1786446823b6c36f10c7fb8bf5f3b0c58065b85"
+        }
+      ]
+    },
+    {
+      "acceptanceID": "M2-AC02",
+      "level": "A",
+      "state": "pass",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "implementation": [
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/WorkflowEditor.swift",
+          "sha256": "4484e23672d7ce1ac28bac4727db3abb210159ec8d39a8a77c8d80150982d155"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineExtractionWorker.swift",
+          "sha256": "463f65a42a487bd0c05318622c2266a9ed202d76e33cf070052b94ac7eee4ae1"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineRenderWorker.swift",
+          "sha256": "e1a0e489c58fe8ef676b72d6ed64e6849a3cc514e96536f7271c7c69c27d9732"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/QuartzPDFRenderer.swift",
+          "sha256": "20873ad5a785686b44310cc9c5c3120035ee578d2eae9cb1f46e37506fea0373"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/QuartzPlannedExtraction.swift",
+          "sha256": "6812b237b6bdae221da3e742d2689f0132e7ea75ad886c9b75bee36c9d06a96d"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/WorkflowSourcePagePreview.swift",
+          "sha256": "32e966f0a02325bdd1e9a8a45e6eff43818d8453549b30736004a59a7ca66a92"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineLayoutWorker.swift",
+          "sha256": "83884b359e3a20241c596d6d727e74cac81e660072aede8b3ab2e21584f98262"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/WorkflowEditorTests.swift",
+          "sha256": "e6a93e57bbcf3b3aa64ae691915904174aae703da2601df531c1fe64db0de68d"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/LetterProofTests.swift",
+          "sha256": "c6f9b483c55632e20d5494009e42d3b15381a5b0d5faab3e0476470d7fcc9739"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/OfflineExtractionWorkerTests.swift",
+          "sha256": "0f42361b331353c4700ae9ebd8985261afea36bbdeadab9b930e7910150d61f0"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/QuartzPlannedExtractionTests.swift",
+          "sha256": "edcacb7d5355e5ac4107678fbab1652271f1b0036e2a907bf0e6260f556d4888"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/OfflineLayoutWorkerTests.swift",
+          "sha256": "0c6b550cdc66830fb97ec2ae33e6d5e4b2d3c0bcac29eacfdafc267e9e6d229b"
+        },
+        {
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+        }
+      ]
+    },
+    {
+      "acceptanceID": "M2-AC12",
+      "level": "I",
+      "state": "pass",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "implementation": [
+        {
+          "path": "Packages/LabelMac/Sources/LabelDriverCLI/main.swift",
+          "sha256": "67b7860cde1ccbb0617c14c51baaddf217571506b7371a0333babc97a4a01f85"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineConversion.swift",
+          "sha256": "f707ec29d7713ac7d30006bfbf368bd83289db6750e0308d6aef55b962da1880"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineRenderWorker.swift",
+          "sha256": "e1a0e489c58fe8ef676b72d6ed64e6849a3cc514e96536f7271c7c69c27d9732"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/QuartzPDFRenderer.swift",
+          "sha256": "20873ad5a785686b44310cc9c5c3120035ee578d2eae9cb1f46e37506fea0373"
+        },
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/ZPLGraphicEncoder.swift",
+          "sha256": "a15fdd3327d19234b6d35f6ccbd679c64f3b5f44366fcf14c94e89a1e44b5a3b"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "scripts/benchmark_offline.py",
+          "sha256": "1eb91dd5c75b25746109551e538da8679bf3a45a581cd60759ac27b5e0b3c70d"
+        },
+        {
+          "path": "scripts/tests/test_benchmark_offline.py",
+          "sha256": "6f70cf790e677b2c31b2ee6a2b4090dfc6d166a5fb2806ac08404a06745150d0"
+        },
+        {
+          "path": "Examples/offline-ticket-v1.json",
+          "sha256": "d6a74471a2e062f1c048a82c3eaa691914afd3452a2fab1d5fcc6535204df9d3"
+        },
+        {
+          "path": "Fixtures/generated/native-vector.pdf",
+          "sha256": "24af4c33cd98b4373048c3fdf88085a1da098e7cebc97b147d051fd99ecf5c61"
+        },
+        {
+          "path": "docs/validation/M2-OFFLINE-BENCHMARK-2026-12-28.md",
+          "sha256": "9907de6379ae20799a454c93d20b3bf7086afe8e27df0873ed94c10605682723"
+        }
+      ]
+    },
+    {
+      "acceptanceID": "M4-AC07",
+      "level": "A",
+      "state": "pass",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "implementation": [
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/WorkflowEditor.swift",
+          "sha256": "4484e23672d7ce1ac28bac4727db3abb210159ec8d39a8a77c8d80150982d155"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineExtractionWorker.swift",
+          "sha256": "463f65a42a487bd0c05318622c2266a9ed202d76e33cf070052b94ac7eee4ae1"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineRenderWorker.swift",
+          "sha256": "e1a0e489c58fe8ef676b72d6ed64e6849a3cc514e96536f7271c7c69c27d9732"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/QuartzPDFRenderer.swift",
+          "sha256": "20873ad5a785686b44310cc9c5c3120035ee578d2eae9cb1f46e37506fea0373"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/QuartzPlannedExtraction.swift",
+          "sha256": "6812b237b6bdae221da3e742d2689f0132e7ea75ad886c9b75bee36c9d06a96d"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/QuartzStructuralAnalyzer.swift",
+          "sha256": "db0f4616d11389700faed3f02aa16daa5fe169bbb75532949051d4be14b83544"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/QuartzBarcodeAnalyzer.swift",
+          "sha256": "11b00b739bd172b63d3955567da23a2a52aea3593935e16f5cc58467b84c555f"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/OfflineLayoutWorker.swift",
+          "sha256": "83884b359e3a20241c596d6d727e74cac81e660072aede8b3ab2e21584f98262"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/WorkerBitmapBinding.swift",
+          "sha256": "2dbaafc73d4d4be0f3255f89010a8a8cec5e02b1f6407f99945221ba42482ce2"
+        },
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/ExtractionPlan.swift",
+          "sha256": "9970aff3b25c640eac190d31fa6230019d14dfdcadd3c2a6e6bc869635a73093"
+        },
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/StructuralAnchorAnalyzer.swift",
+          "sha256": "9a2bb958faa530b4942c2348cdc5a4fe8317fa9c2aba48e141875d3acda84365"
+        },
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/MonochromeBitmap.swift",
+          "sha256": "c6bd617eda5558a0b9657e9b3e9580b261ffbe41aa97983896acfd9b80de4703"
+        },
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/ZPLGraphicEncoder.swift",
+          "sha256": "a15fdd3327d19234b6d35f6ccbd679c64f3b5f44366fcf14c94e89a1e44b5a3b"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/WorkflowEditorTests.swift",
+          "sha256": "e6a93e57bbcf3b3aa64ae691915904174aae703da2601df531c1fe64db0de68d"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/LetterProofTests.swift",
+          "sha256": "c6f9b483c55632e20d5494009e42d3b15381a5b0d5faab3e0476470d7fcc9739"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/OfflineExtractionWorkerTests.swift",
+          "sha256": "0f42361b331353c4700ae9ebd8985261afea36bbdeadab9b930e7910150d61f0"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/QuartzPlannedExtractionTests.swift",
+          "sha256": "edcacb7d5355e5ac4107678fbab1652271f1b0036e2a907bf0e6260f556d4888"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/OfflineLayoutWorkerTests.swift",
+          "sha256": "0c6b550cdc66830fb97ec2ae33e6d5e4b2d3c0bcac29eacfdafc267e9e6d229b"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/QuartzStructuralAnalyzerTests.swift",
+          "sha256": "e825079414091c91810c575e47956ae647ea05c25e858d64a3e52eb2c6cbe080"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/QuartzBarcodeAnalyzerTests.swift",
+          "sha256": "e279d19b26b541762df770a4288e6599a80f270d193e0dff6482a0f5310a52a1"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/WorkerBitmapBindingTests.swift",
+          "sha256": "d5a2e947e3a8adfeb03b7a866cd77898d5605f1874327d638a7cf2f8eb1ca17a"
+        },
+        {
+          "path": "Fixtures/generated/native-vector.pdf",
+          "sha256": "24af4c33cd98b4373048c3fdf88085a1da098e7cebc97b147d051fd99ecf5c61"
+        },
+        {
+          "path": "Fixtures/generated/letter-one.pdf",
+          "sha256": "e825068f01b1a5b0ca1ccfba881851506ffa4f0eec764bbaf5ecea587af24cb5"
+        },
+        {
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+        }
+      ]
+    },
+    {
+      "acceptanceID": "M4-AC08",
+      "level": "A",
+      "state": "pass",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "implementation": [
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/WorkflowProfileJSON.swift",
+          "sha256": "bf547ad847ee725c1dc36514c0a4f9b4a4bafeb56f63f05ac4c7e4eef07431c0"
+        },
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/ExtractionPlan.swift",
+          "sha256": "9970aff3b25c640eac190d31fa6230019d14dfdcadd3c2a6e6bc869635a73093"
+        },
+        {
+          "path": "Packages/LabelCore/Sources/LabelCore/ZPLGraphicEncoder.swift",
+          "sha256": "a15fdd3327d19234b6d35f6ccbd679c64f3b5f44366fcf14c94e89a1e44b5a3b"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/WorkflowProfileStore.swift",
+          "sha256": "301ffc965763ab99230c4e38322612faeda6f566dbe9f5e37de92886104eeb73"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/WorkflowProfileTransfer.swift",
+          "sha256": "5b89c9dcb118d59527b70a23ffe7db9ef4d28ef978f98bff9e2fb9ff1620dd71"
+        },
+        {
+          "path": "Packages/LabelMac/Sources/LabelMac/WorkflowEditor.swift",
+          "sha256": "4484e23672d7ce1ac28bac4727db3abb210159ec8d39a8a77c8d80150982d155"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "Packages/LabelCore/Tests/LabelCoreTests/WorkflowProfileJSONTests.swift",
+          "sha256": "dc61c5677a7c29b69885780784ce9d89a2d1811def77fb98b2612c2f125a4cc9"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/WorkflowProfileTransferTests.swift",
+          "sha256": "5ccd1177951d0bb591b529229ac24c7de67f8dfc08782f0aea4c952bdaff780a"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/WorkflowProfileStoreTests.swift",
+          "sha256": "850a3e9c3743dcf35647a081c7c162feac023210b66cd02ca005a841555128ac"
+        },
+        {
+          "path": "Packages/LabelMac/Tests/LabelMacTests/WorkflowEditorTests.swift",
+          "sha256": "e6a93e57bbcf3b3aa64ae691915904174aae703da2601df531c1fe64db0de68d"
+        },
+        {
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+        }
+      ]
+    },
+    {
+      "acceptanceID": "M5-AC12",
+      "level": "A",
+      "state": "pass",
+      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "implementation": [
+        {
+          "path": "scripts/build-local-app.sh",
+          "sha256": "6a8dd5990f018add167f7df48e74577bdaaf0abe984b63da7ca3c82b2704d4a5"
+        },
+        {
+          "path": "scripts/check_native_artifacts.py",
+          "sha256": "aca1edd860e66657b318e6c646304aab6361351475ef00b2befba7423470422f"
+        },
+        {
+          "path": "resources/LabelPrinterSetup-Info.plist",
+          "sha256": "f4bb9554fab39834d6ba2854127318b44b1d8d00d80e8dcdd02be5b0b75e4522"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "scripts/ci-swift.sh",
+          "sha256": "64a9bf8f1a8b1e90e219ad0db8ac350910dee4b2b8b868a66ddffd287b749f34"
+        },
+        {
+          "path": "scripts/tests/test_signing_mode.py",
+          "sha256": "96f5e270494876cb3de2de7dc15b1a7b2bc4b3a004384a4a3386cc38e3951838"
+        },
+        {
+          "path": "scripts/tests/test_native_artifacts.py",
+          "sha256": "8df31a87831f1f93715f61ef1d1adafe0431f5e2f1a70cf67e46b99152c32919"
+        },
+        {
+          "path": "docs/LOCAL-SIGNING.md",
+          "sha256": "97e8cefb848d456d94ca4816563fabdd35eac4542c5c8efd806c70bee1c98bfe"
+        },
+        {
+          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
+          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
         }
       ]
     }

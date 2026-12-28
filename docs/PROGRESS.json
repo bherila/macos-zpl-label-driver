@@ -78,6 +78,7 @@
       "hardwareValidation": "not-run",
       "releaseValidation": "not-run",
       "evidence": [
+        "M2-AC02 and M2-AC12 recorded at 7e9a32f2b7c9201aa0c16741751736fa6eeee05d. See docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md and docs/validation/M2-OFFLINE-BENCHMARK-2026-12-28.md. No hardware or release qualification.",
         "docs/ACCELERATOR-VALIDATION.md (partial portable preparation evidence only; no full milestone pass)",
         "docs/validation/M2-PR2-FINITE-EXTENTS-2026-09-17.md (8before overflow reproductions,57Core both/native scaffold/accelerator/signatures pass; PR2 additive fix, stack/base reconciliation pending)",
         "724cb13 (deterministic AcroForm/Widget appearance fixture and explicit native-renderer rejection regression; partial M2-AC03/M2-AC09 automated evidence only)",
@@ -283,6 +284,7 @@
       "hardwareValidation": "not-run",
       "releaseValidation": "not-run",
       "evidence": [
+        "M4-AC07 and M4-AC08 recorded at 7e9a32f2b7c9201aa0c16741751736fa6eeee05d. See docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md and docs/validation/M2-OFFLINE-BENCHMARK-2026-12-28.md. No hardware or release qualification.",
         "306bb32 (bounded immutable extraction profile/planner with separate input/output media, canonical region mapping, explicit page accounting, shared copy ordering, and six portable regressions; partial M4-AC01/02/03/04/05/13 only)",
         "docs/validation/M4-PORTABLE-PLANNER-2026-09-15.md (portable M4.1 evidence and explicit remaining gates)",
         "4977e67 (three named reference workflows share 4x6 stock while native is full-page and unconfigured Letter/A4 fail before guessing a crop; additional partial M4-AC01/04/13 evidence)",
@@ -350,6 +352,7 @@
       "hardwareValidation": "not-run",
       "releaseValidation": "not-run",
       "evidence": [
+        "M5-AC12 recorded at 7e9a32f2b7c9201aa0c16741751736fa6eeee05d. See docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md and docs/validation/M2-OFFLINE-BENCHMARK-2026-12-28.md. No hardware or release qualification.",
         "4b1e32988d03 offline coordinator, process lock, receipt persistence and refusal tests passed with temporary files and an inert scheduler. Editor and signing coverage for #130. No installation or hardware acceptance. See docs/HANDOFF.md.",
         "Merged #185 at fa97b1b. All four checks passed. Rebound ten records after checking 102 references. See docs/validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md. No queue or hardware acceptance.",
         "51dcd7adccf7 local offline app make install: temporary copy, signatures, collision and symlink refusals passed on Apple Silicon. No queue, GUI or physical acceptance. See docs/HANDOFF.md.",
