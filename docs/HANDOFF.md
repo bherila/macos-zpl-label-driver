@@ -1,4 +1,13 @@
-# Offline queue recovery and editor checks — 2026-12-28 (latest)
+# Evidence after offline recovery and editor checks — 2026-12-28 (latest)
+
+- Merged #187 as `7e9a32f2b7c9201aa0c16741751736fa6eeee05d`. All 102 prior references matched.
+  Ten records rebound, four new automated records and a release benchmark for #130.
+  See the [receipt](validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md) and [measurement](validation/M2-OFFLINE-BENCHMARK-2026-12-28.md).
+- Next, exercise the GUI in a supervised session (#119, #133) and prove scheduler
+  ownership and safe removal on a disposable Mac (#129, #162). The product has
+  no live queue installer. No device or physical acceptance changed.
+
+# Offline queue recovery and editor checks — 2026-12-28
 
 - Source `4b1e32988d03` advances #162 and #129. The coordinator holds a single management lock
   across capture, installation and rollback or a recovery pass. Recovery requires a matching
