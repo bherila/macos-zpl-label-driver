@@ -84,7 +84,8 @@ final class MacQueueInstallationSinkTests: XCTestCase {
 
         let outcome = try coordinator.install(intent, using: &sink)
         XCTAssertTrue(outcome.isCompleted, "\(outcome)")
-        XCTAssertTrue(try ask("/usr/bin/lpstat", "-v").contains("device for \(name.queue.name): file:///dev/null"))
+        // lpstat leaves out the "file:" of a file address.
+        XCTAssertTrue(try ask("/usr/bin/lpstat", "-v").contains("device for \(name.queue.name): ///dev/null"))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root).sorted(),
                        ["OWNERSHIP", "filter", "label.ppd"])
 

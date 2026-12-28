@@ -247,7 +247,7 @@ final class SchedulerQueueOperationsTests: XCTestCase {
         let changes: [(SchedulerQueueRemoval, (Setup) throws -> Void)] = [
             (.incarnationChanged, { self.administer(
                 "lpadmin", "-o", "labeldriver-install-default=" + String(repeating: "cd", count: 32), on: $0) }),
-            (.destinationChanged, { self.administer("lpadmin", "-v", "socket://127.0.0.1:9", on: $0) }),
+            (.destinationChanged, { self.administer("lpadmin", "-v", "ipp://127.0.0.1:9/other", on: $0) }),
             (.descriptionChanged, { setup in
                 let other = self.folder.appendingPathComponent("other.ppd")
                 try (self.ppd(self.folder.path + "/filter") + "*% changed\n")

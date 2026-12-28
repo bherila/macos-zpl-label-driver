@@ -25,6 +25,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
       printf '%s\n' "$one"
       exit 1
     }
+    printf '%s\n' "$one"
     output+="$one"$'\n'
   done
 else
@@ -76,8 +77,8 @@ EOF
     tail -40 "$work/log/error" >&2
     exit 1
   }
+  printf '%s\n' "$output"
 fi
-printf '%s\n' "$output"
 # A skipped test is a test that did not run, which is the one thing this script is for.
 if grep -qi 'skipped' <<<"$output"; then
   echo 'ERROR: a scheduler test was skipped' >&2
