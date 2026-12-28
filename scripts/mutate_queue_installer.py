@@ -20,6 +20,7 @@ def test():
     return r.returncode,sorted(set(re.findall(r"QueueInstallerTests (test\w+)\]' failed",t))),[l for l in t.splitlines() if ': error:' in l and 'XCT' not in l][:2]
 print('unchanged',test(),flush=True)
 for i,(f,a,b) in enumerate(M):
+    if i not in (4,5,6,7,10): continue
     s=open(f).read(); assert s.count(a)==1,(i,s.count(a),a)
     try: open(f,'w').write(s.replace(a,b)); print(i,a[:60].strip().replace('\n',' '),test(),flush=True)
     finally: open(f,'w').write(s)
