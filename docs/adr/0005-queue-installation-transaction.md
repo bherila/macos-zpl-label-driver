@@ -209,18 +209,23 @@ through and removed a queue whose name ended in 32 random digits. Its listener w
 
 **What this does not change.** An administrator who reads the new name and changes the queue is still possible;
 the token, destination and driver checks are what catch that. The A3 lock still covers cooperating processes
-only, and removal is still not atomic against anyone else. No sink exists, nothing is installed, and the
-status above is unchanged.
+only, and removal is still not atomic against anyone else. Nothing is installed, and the status above is unchanged.
 
-**B3. The scheduler half of the sink (added 2026-12-28).** `LabelScheduler` creates, reads back and removes one
-queue. It can only create a queue that discards its jobs: a USB destination is refused until D24's
-serial-less address has been tried on the test Mac. It reads over the scheduler's local socket with IPP, so
-"no such queue" is the scheduler's own answer and any other failure is unknown. It writes with `lpadmin`,
-which sends the destination, driver and token in one request. A new queue is stopped and rejects jobs. To
-remove one it first stops new jobs, then compares token, destination, driver and filter again; if the queue has
-jobs or differs, it accepts jobs again as before and is kept. The deletion that follows is still a separate request, so
-an administrator could change the queue in between. The half that writes files does not exist yet, so nothing can
-be installed.
+**B3. The sink (added 2026-12-28).** `MacQueueInstallationSink` in `LabelInstaller` performs a transaction, and
+**can only create a queue that discards its jobs**: a USB destination is refused until D24's serial-less
+address has been tried on the test Mac. No app, tool or package uses it, so nothing can be installed with it.
+
+- *Queue.* `LabelScheduler` reads over the scheduler's local socket with IPP, so "no such queue" is the
+  scheduler's own answer and any other failure is unknown. It writes with `lpadmin`, which sends the destination,
+  driver and token in one request. A new queue is stopped and rejects jobs. To remove one it first stops new jobs,
+  then compares token, destination, driver and filter again. If the queue has jobs or differs, it is kept and
+  accepts jobs as before. The deletion is still a separate request, so an administrator could change the queue
+  in between.
+- *Files.* Each step works from an open folder and follows no symbolic link anywhere in a path. A removal compares
+  the open file with the one at its name just before unlinking. Those are two system calls, so this relies on only
+  root being able to write to the folder. A file with any extended access entry is refused.
+- *An unsigned filter* is found only after it is written, and the automatic cleanup will not delete a
+  file that fails its checks. That leaves the folder for a manual check, so a package must verify the signature first.
 
 [#162]: https://github.com/bherila/macos-zpl-label-driver/issues/162
 

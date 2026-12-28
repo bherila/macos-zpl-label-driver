@@ -5,7 +5,7 @@ import LabelCore
 /// Filesystem portion of the installation effect sink. Use only within the
 /// installation claim. No scheduler operation, path traversal or elevation.
 /// The caller supplies a descriptor for its already reserved payload root.
-final class QueueInstallationJournal {
+package final class QueueInstallationJournal {
     private let directory: Int32
     private let artifact: PlannedFileArtifact
     private let owner: uid_t
@@ -13,7 +13,7 @@ final class QueueInstallationJournal {
     private static let name = "OWNERSHIP"
     private static let limit = QueueInstallationOwnershipRecord.maximumEncodedByteCount
 
-    init(directory: Int32, artifact: PlannedFileArtifact) throws {
+    package init(directory: Int32, artifact: PlannedFileArtifact) throws {
         guard artifact.kind == .ownershipRecord,
               artifact.path.value.hasSuffix("/" + Self.name),
               let parent = artifact.path.parent else { throw QueueInstallationError.invalidPath }
@@ -39,7 +39,7 @@ final class QueueInstallationJournal {
             && noExtendedACL(directory)
     }
 
-    func read(maximumByteCount: Int) -> OwnershipRecordObservation {
+    package func read(maximumByteCount: Int) -> OwnershipRecordObservation {
         guard maximumByteCount >= 0, let parent = artifact.path.parent, validRoot(at: parent) else { return .queryFailed }
         let fd = openat(directory, Self.name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
         guard fd >= 0 else { return errno == ENOENT ? .confirmedAbsent : .queryFailed }
@@ -61,7 +61,7 @@ final class QueueInstallationJournal {
 
     /// Match the last durable bytes before replacing. The lock serializes
     /// cooperating writers. An uncooperative administrator is outside that guarantee.
-    func persist(_ text: String, replacing previous: String?) throws -> JournalDurability {
+    package func persist(_ text: String, replacing previous: String?) throws -> JournalDurability {
         guard let parent = artifact.path.parent, validRoot(at: parent) else {
             throw QueueInstallationError.invalidOwnership
         }

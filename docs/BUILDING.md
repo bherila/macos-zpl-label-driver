@@ -199,17 +199,17 @@ guard. Never run it on your own Mac. It is diagnostic and qualifies no acceptanc
 
 ## Scheduler queue tests
 
-`LabelScheduler` holds the installer's code for creating, reading back and removing a print queue. Its tests
-that need a real scheduler are skipped by `swift test` and run through one script:
+`LabelScheduler` creates, reads back and removes a print queue, and `LabelInstaller` adds the files around it.
+Their tests that need a real scheduler are skipped by `swift test` and run through one script:
 
 ```sh
 bash scripts/test-scheduler-queue.sh
 ```
 
 On Linux it needs the `cups-daemon` and `cups-client` packages. It starts a private scheduler in a temporary
-directory and leaves the system's alone. On macOS it uses the system's scheduler, so it refuses to run
-anywhere but a GitHub-hosted runner; the manual *Hosted queue spike* workflow runs it there. Every queue it
-makes discards its jobs.
+directory and leaves the system's alone. On macOS it uses the system's scheduler and also installs and uninstalls
+in `/Library/Printers`, so it refuses to run anywhere but a GitHub-hosted runner; the manual *Hosted queue spike*
+workflow runs it there. Every queue it makes discards its jobs.
 
 ## Before you commit
 

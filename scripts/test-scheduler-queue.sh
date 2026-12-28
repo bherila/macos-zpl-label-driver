@@ -1,28 +1,34 @@
 #!/usr/bin/env bash
-# Runs the LabelScheduler tests that need a real print scheduler. Every queue they make discards its jobs.
+# Runs the installer tests that need a real print scheduler. Every queue they make discards its jobs.
 #
 #   Linux  starts a private cupsd in a temporary directory. The system's scheduler is not used.
-#   macOS  uses the system's scheduler, so it runs only on a throwaway GitHub-hosted VM (DECISIONS.md D15).
+#   macOS  uses the system's scheduler, and also installs and uninstalls in /Library/Printers, so it
+#          runs only on a throwaway GitHub-hosted VM (DECISIONS.md D15).
 set -euo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")/.."
-
-readonly package=Packages/LabelCore
-readonly tests=LabelSchedulerTests
 
 if [[ "$(uname -s)" == Darwin ]]; then
   if [[ "${GITHUB_ACTIONS:-}" != true || "${RUNNER_ENVIRONMENT:-}" != github-hosted ]]; then
     echo 'ERROR: on macOS this changes the system scheduler and runs only on a GitHub-hosted VM' >&2
     exit 2
   fi
-  xcrun swift build --package-path "$package" --build-tests
-  bundle="$(xcrun swift build --package-path "$package" --show-bin-path)/LabelCorePackageTests.xctest"
-  output="$(sudo -n env LABEL_TEST_SCHEDULER=/private/var/run/cupsd \
-    "$(xcrun --find xctest)" -XCTest "$tests.SchedulerQueueOperationsTests" "$bundle" 2>&1)" || {
-    printf '%s\n' "$output"
-    exit 1
-  }
+  output=''
+  # The second one installs and uninstalls in /Library/Printers, with the scheduler code the first one checks.
+  for suite in LabelCore:LabelSchedulerTests.SchedulerQueueOperationsTests \
+    LabelMac:LabelInstallerTests.MacQueueInstallationSinkTests; do
+    package="Packages/${suite%%:*}"
+    xcrun swift build --package-path "$package" --build-tests
+    bundle="$(xcrun swift build --package-path "$package" --show-bin-path)/${suite%%:*}PackageTests.xctest"
+    one="$(sudo -n env LABEL_TEST_SCHEDULER=/private/var/run/cupsd \
+      "$(xcrun --find xctest)" -XCTest "${suite#*:}" "$bundle" 2>&1)" || {
+      printf '%s\n' "$one"
+      exit 1
+    }
+    output+="$one"$'\n'
+  done
 else
+  package=Packages/LabelCore
   work="$(mktemp -d /tmp/label-scheduler.XXXXXX)"
   scheduler=''
   cleanup() {
@@ -65,7 +71,7 @@ EOF
   scheduler=$!
   for _ in $(seq 50); do [[ -S "$work/s" ]] && break; sleep 0.1; done
   [[ -S "$work/s" ]] || { cat "$work/log/error" >&2; echo "ERROR: the private scheduler did not start" >&2; exit 1; }
-  output="$(LABEL_TEST_SCHEDULER="$work/s" swift test --package-path "$package" --skip-build --filter "$tests" 2>&1)" || {
+  output="$(LABEL_TEST_SCHEDULER="$work/s" swift test --package-path "$package" --skip-build --filter LabelSchedulerTests 2>&1)" || {
     printf '%s\n' "$output"
     tail -40 "$work/log/error" >&2
     exit 1
