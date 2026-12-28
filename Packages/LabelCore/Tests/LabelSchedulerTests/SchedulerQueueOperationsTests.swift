@@ -3,6 +3,24 @@ import LabelCore
 import XCTest
 @testable import LabelScheduler
 
+/// Outside the class, where `bind` and `socket` would name members of the test case.
+private func bindSocketWithoutListening(at path: String) -> Int32 {
+    #if os(Linux)
+    let descriptor = socket(AF_UNIX, Int32(SOCK_STREAM.rawValue), 0)
+    #else
+    let descriptor = socket(AF_UNIX, SOCK_STREAM, 0)
+    #endif
+    var address = sockaddr_un()
+    address.sun_family = sa_family_t(AF_UNIX)
+    withUnsafeMutableBytes(of: &address.sun_path) { $0.copyBytes(from: path.utf8) }
+    let bound = withUnsafePointer(to: &address) {
+        $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+            bind(descriptor, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+        }
+    }
+    return bound == 0 ? descriptor : -1
+}
+
 /// The live tests change a scheduler, so they run only when
 /// scripts/test-scheduler-queue.sh names one in LABEL_TEST_SCHEDULER.
 final class SchedulerQueueOperationsTests: XCTestCase {
@@ -170,21 +188,9 @@ final class SchedulerQueueOperationsTests: XCTestCase {
         // Bound but not listening. The path is short because a socket's may not exceed 103 bytes.
         socket = "/tmp/label-" + UUID().uuidString.prefix(8)
         owner = geteuid()
-        #if os(Linux)
-        let descriptor = Foundation.socket(AF_UNIX, Int32(SOCK_STREAM.rawValue), 0)
-        #else
-        let descriptor = Foundation.socket(AF_UNIX, SOCK_STREAM, 0)
-        #endif
-        var address = sockaddr_un()
-        address.sun_family = sa_family_t(AF_UNIX)
-        withUnsafeMutableBytes(of: &address.sun_path) { $0.copyBytes(from: socket.utf8) }
-        let bound = withUnsafePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                bind(descriptor, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
-            }
-        }
+        let descriptor = bindSocketWithoutListening(at: socket)
         defer { close(descriptor); unlink(socket) }
-        XCTAssertEqual(bound, 0)
+        XCTAssertGreaterThanOrEqual(descriptor, 0)
         let setup = try setup()
         XCTAssertEqual(setup.operations.observeQueue(setup.intent.queue), .queryFailed)
         XCTAssertEqual(setup.operations.removalReadiness(for: setup.intent.queue), .unknown)
