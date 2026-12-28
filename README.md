@@ -30,9 +30,19 @@ Use `make build` to build only, `make run` to try the freshly built app without 
 See [the build guide](docs/BUILDING.md#building-the-setup-app) for a custom destination
 and the full `make check` sequence.
 
-## Status — 2026-09-19
+### Try a PDF from a label designer
 
-This snapshot is dated because it will age. `python3 scripts/evidence_currency.py` prints the live figures.
+For 4×6 stock, export a PDF with one 288 × 432 point page per label. Keep the original
+page size. At 8 dots/mm, 101.6 × 152.4 mm rounds to **813 × 1219 dots**. Some raw ZPL
+exporters truncate the width to 812 dots. Compare the edges before relying on either
+rounding convention. The editor accepts PDF input and prepares an offline preview.
+
+To check a centered, actual-size 4×6 proof on US Letter, choose a manual region starting
+57.15 mm from the left and 63.5 mm from the top, sized 101.6 × 152.4 mm. This excludes
+the outside cut marks. For a paper proof, use 100% scale with all fit options off.
+A proof checks dimensions and placement. It cannot establish thermal print quality.
+
+## Status
 
 | Area | State |
 |---|---|
@@ -41,7 +51,7 @@ This snapshot is dated because it will age. `python3 scripts/evidence_currency.p
 | Setup app | Offline workflow editor with exact packed-bitmap preview and read-only USB discovery. CI builds, ad-hoc signs and uploads it from `main`. No GUI acceptance is complete. |
 | Printing | **None.** No CUPS queue, backend or transport is installed or qualified. |
 | Reference hardware | Zebra GC420d, USB, 4×6 pre-cut, tear-off. Its USB identity was observed read-only; nothing else about the unit is. See [reference hardware](docs/hardware/GC420D.md). |
-| Acceptance | 90 criteria. 13 boxes are checked, **2 are qualified** by a current digest-bound record, and 11 checked boxes have no record at all. The report says so rather than hiding it. |
+| Acceptance | Run `python3 scripts/evidence_currency.py` for current counts and the evidence behind each claim. |
 
 ### What is blocked, and on what
 
@@ -49,7 +59,8 @@ Most remaining criteria cannot be advanced from CI. Each is tracked:
 
 - **The printer queue installer is still missing.** [#123](https://github.com/bherila/macos-zpl-label-driver/pull/123)
   added USB identity qualification. [#129](https://github.com/bherila/macos-zpl-label-driver/issues/129)
-  tracks the separate work to install and remove a queue.
+  tracks installation and removal. The transaction coordinator, management lock and receipt
+  storage are tested offline. They have no privileged scheduler adapter.
 - **GUI and installed-scheduler criteria** need a supervised Mac session —
   [#80](https://github.com/bherila/macos-zpl-label-driver/issues/80).
 - **Hardware and release criteria** need the printer and a release gate —

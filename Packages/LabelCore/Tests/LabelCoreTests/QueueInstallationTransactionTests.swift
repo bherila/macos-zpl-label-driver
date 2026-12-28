@@ -142,7 +142,9 @@ private struct InertInstallationSink: QueueInstallationEffectSink {
     /// The path stops holding the validated artifact between the observation and
     /// the removal.
     var fileChangedBeforeRemoval: [String: ObservedFileState] = [:]
-    private(set) var log: [Event] = []
+    var checkClaim: (() -> Void)?
+    var readiness: QueueRemovalReadiness = .idle
+    private(set) var log: [Event] = [] { didSet { checkClaim?() } }
     /// The durable journal as it stood when each `createFile` was called, so a
     /// test can see what an interruption inside that effect would leave.
     private(set) var journalAtCreateFile: [String: String] = [:]
@@ -4011,5 +4013,79 @@ final class QueueInstallationTransactionTests: XCTestCase {
         )
         XCTAssertNotNil(raced.queues[Fixture.queueName])
         XCTAssertNotNil(raced.files[Fixture.filterPath])
+    }
+}
+
+extension InertInstallationSink: ManagedQueueInstallationSink {
+    mutating func removalReadiness(for queue: PlannedSchedulerQueue) -> QueueRemovalReadiness {
+        checkClaim?()
+        return readiness
+    }
+}
+
+private final class TestClaim: QueueInstallationLock {
+    var held = false
+    var acquisitions = 0
+    func withExclusiveAccess<T>(_ operation: () throws -> T) throws -> T {
+        XCTAssertFalse(held)
+        acquisitions += 1
+        held = true
+        defer { held = false }
+        return try operation()
+    }
+}
+
+final class QueueInstallationCoordinatorTests: XCTestCase {
+    func testEveryEffectIncludingRecoveryAndRollbackRunsInsideOneClaimPerPass() throws {
+        let lock = TestClaim()
+        let coordinator = QueueInstallationCoordinator(lock: lock)
+        var sink = try Fixture.cleanSink()
+        sink.checkClaim = { XCTAssertTrue(lock.held) }
+        let intent = try Fixture.intent()
+        let result = try coordinator.install(intent, using: &sink)
+        XCTAssertTrue(result.isCompleted)
+        XCTAssertFalse(lock.held)
+        XCTAssertEqual(lock.acquisitions, 1)
+        let restored = try coordinator.recover(intent, transactionID: result.record.transactionID,
+                                               authority: .recordValidated, using: &sink)
+        guard case .rolledBack = restored else { return XCTFail("owned queue should be removed") }
+        XCTAssertTrue(sink.queues.isEmpty)
+        XCTAssertEqual(lock.acquisitions, 2)
+        sink.createQueueFails = true
+        XCTAssertThrowsError(try coordinator.install(intent, using: &sink)) {
+            guard case QueueCoordinationError.installationFailed(.effectFailed, .rolledBack) = $0
+            else { return XCTFail("expected rollback after queue failure, got \($0)") }
+        }
+        XCTAssertNil(sink.files[Fixture.filterPath])
+        XCTAssertEqual(lock.acquisitions, 3)
+        XCTAssertFalse(lock.held)
+    }
+
+    func testRecoveryRequiresApprovedInventoryTransactionAndIdleQueue() throws {
+        let coordinator = QueueInstallationCoordinator(lock: TestClaim())
+        var sink = try Fixture.cleanSink()
+        let intent = try Fixture.intent()
+        let result = try coordinator.install(intent, using: &sink)
+        let id = result.record.transactionID
+        let journal = sink.persistedRecord
+        func refuse(_ expected: QueueCoordinationError, _ plan: QueueInstallationIntent,
+                    _ transaction: QueueInstallationTransactionID) {
+            XCTAssertThrowsError(try coordinator.recover(plan, transactionID: transaction,
+                                                        authority: .recordValidated, using: &sink)) {
+                XCTAssertEqual($0 as? QueueCoordinationError, expected)
+            }
+            XCTAssertEqual(sink.persistedRecord, journal)
+            XCTAssertTrue(sink.removalEvents.isEmpty)
+        }
+        refuse(.receiptMismatch, try Fixture.intent(queueName: "Other"), id)
+        refuse(.receiptMismatch, intent, try QueueInstallationTransactionID(hex: Fixture.transactionHex))
+        sink.readiness = .jobsOutstanding
+        refuse(.jobsOutstanding, intent, id)
+        sink.readiness = .unknown
+        refuse(.jobStateUnknown, intent, id)
+        sink.readiness = .idle
+        let automatic = try coordinator.recover(intent, transactionID: id, authority: .automatic, using: &sink)
+        XCTAssertTrue(automatic.requiresManualRecovery)
+        XCTAssertTrue(sink.removalEvents.isEmpty)
     }
 }

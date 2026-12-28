@@ -339,7 +339,7 @@ final class WorkflowEditorTests: XCTestCase {
         XCTAssertEqual(try store.load(profileID: second.id, revision: second.revision), second)
     }
 
-    private func pdf(pages: Int = 1) throws -> Data {
+    private func pdf(pages: Int = 1, inkOnRight: Bool = false) throws -> Data {
         let data = NSMutableData()
         guard let consumer = CGDataConsumer(data: data as CFMutableData) else { throw TestError.unavailable }
         var box = CGRect(x: 0, y: 0, width: 20, height: 10)
@@ -347,7 +347,7 @@ final class WorkflowEditorTests: XCTestCase {
         for _ in 0..<pages {
         context.beginPDFPage(nil)
         context.setFillColor(gray: 0, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+        context.fill(CGRect(x: inkOnRight ? 10 : 0, y: 0, width: 10, height: 10))
         context.endPDFPage()
         }
         context.closePDF()
@@ -603,7 +603,7 @@ final class WorkflowEditorTests: XCTestCase {
                 height: region.normalizedRect.height * size.height.value)
     }
 
-    private func makeModel() throws -> (WorkflowEditorModel, WorkflowProfileStore) {
+    private func makeModel(id: String = "editor-fixture", inkOnRight: Bool = false) throws -> (WorkflowEditorModel, WorkflowProfileStore) {
         let source = try PDFPageBox(originX: 0, originY: 0, width: 20, height: 10)
         let sourceSize = try source.effectivePhysicalSize()
         let stock = PhysicalSize(
@@ -613,7 +613,7 @@ final class WorkflowEditorTests: XCTestCase {
         let selected = try NormalizedRect(x: 0, y: 0, width: 0.5, height: 1)
         let anchor = try NormalizedRect(x: 0.1, y: 0.1, width: 0.1, height: 0.1)
         let profile = try WorkflowProfile(
-            id: "editor-fixture", revision: 1,
+            id: id, revision: 1,
             outputStockID: "test-stock", outputStock: stock,
             pageRules: [try WorkflowPageRule(
                 sourcePage: 1,
@@ -640,7 +640,7 @@ final class WorkflowEditorTests: XCTestCase {
         )
         return (WorkflowEditorModel(
             draft: try WorkflowProfileDraft(nextRevisionOf: profile),
-            originalPDF: try pdf(),
+            originalPDF: try pdf(inkOnRight: inkOnRight),
             analyzedPages: [try AnalyzedSourcePage(
                 pageBox: source,
                 anchors: [.init(kind: .border, normalizedRect: anchor)]
@@ -648,6 +648,47 @@ final class WorkflowEditorTests: XCTestCase {
             canvas: canvas,
             store: store
         ), store)
+    }
+
+    func testOriginalInkWithIdenticalAnalysisControlsPackedPreviewAndGraphic() async throws {
+        let executable = try worker()
+        for right in [false, true] {
+            let (model, _) = try makeModel(inkOnRight: right)
+            // Same analysis, selection, geometry and anchors. Only the PDF ink changes.
+            await model.refreshSourcePageInWorker(workerExecutable: executable, deadlineSeconds: 5)
+            let reference = try XCTUnwrap(model.sourcePreview)
+            XCTAssertGreaterThan(reference.bitmap.layout.width, 10)
+            await model.refreshPreviewInWorker(workerExecutable: executable, deadlineSeconds: 5)
+            let label = try XCTUnwrap(model.preview)
+            let row: [UInt8] = right ? [0, 0] : [0xff, 0xc0]
+            let pixels = Array(repeating: row, count: 10).flatMap { $0 }
+            let hex = String(repeating: right ? "0000" : "FFC0", count: 10)
+            XCTAssertEqual(label.bitmap.bytes, pixels)
+            XCTAssertEqual(label.previewPBM, Data("P4\n10 10\n".utf8) + Data(pixels))
+            XCTAssertEqual(label.zpl, Data("^XA\n^FO0,0^GFA,20,20,2,\(hex)^FS\n^XZ\n".utf8))
+        }
+    }
+
+    func testPathAndCommandLikeProfileValuesAreInert() async throws {
+        let id = "../etc/^XA^FDx^XZ"
+        let (model, store) = try makeModel(id: id)
+        try model.save()
+        let saved = model.profile
+        let digest = "98d562996367baba4a9d1365249107f6adc204d8e28bb9a39f197ec361eb1f2d"
+        let folder = store.root.appending(path: "profiles")
+        let name = "\(digest)-r\(saved.revision).json"
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), [".publication.lock", name])
+        let file = folder.appending(path: name)
+        XCTAssertEqual(try WorkflowProfileJSON.decode(Data(contentsOf: file)), saved)
+        let imported = try WorkflowProfileTransfer.readImport(file)
+        XCTAssertTrue(imported.id.hasPrefix("import-"))
+        XCTAssertNotNil(UUID(uuidString: String(imported.id.dropFirst(7))))
+        XCTAssertEqual(imported.pageRules, saved.pageRules)
+        await model.refreshPreviewInWorker(workerExecutable: try worker(), deadlineSeconds: 5)
+        let preview = try XCTUnwrap(model.preview)
+        XCTAssertEqual(preview.profileID, id)
+        let hex = String(repeating: "FFC0", count: 10)
+        XCTAssertEqual(preview.zpl, Data("^XA\n^FO0,0^GFA,20,20,2,\(hex)^FS\n^XZ\n".utf8))
     }
 
     func testPreviewUsesExactPackedOutputAndMillimeterCorrection() throws {
