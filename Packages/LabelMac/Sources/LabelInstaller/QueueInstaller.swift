@@ -211,7 +211,7 @@ public struct QueueInstaller {
     // MARK: - What the package itself put in place
 
     /// The package's receipt goes first. If this is interrupted, the tool is still there to run again.
-    private func removeSupport() throws {
+    func removeSupport() throws {
         guard !isAbsent(supportFolder) else { return try forgetPackage() }
         try lock.removeFolder(containing: Self.toolName) {
             guard isAbsent(root) else { throw Failure.alreadyInstalled }
