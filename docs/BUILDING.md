@@ -107,6 +107,9 @@ Wall-clock timing, throughput and peak memory are **not** asserted there. A shar
 timing is not a baseline, so those stay on a repeatable local reference run as
 [VALIDATION-PLAN.md](VALIDATION-PLAN.md) describes.
 
+`SetupWindowLayoutTests` opens and closes two setup windows for a few seconds, so it needs a logged-in
+graphical session. It keeps its files in a temporary folder and does not read your saved workflows.
+
 ### One test, one suite
 
 ```sh

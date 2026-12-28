@@ -1,7 +1,7 @@
 # Update command and fresh queue names — 2026-12-28 (latest)
 
 - `make update` (M5.1) builds the latest published release from source and replaces the installed app. It
-  downloads no binary and refuses an older or unknown build. There is no published release yet, so an update
+  downloads no binary and replaces only an app built from unmodified, older source. There is no published release yet, so an update
   from a real release has not been run.
 - For #129, ADR 0005 B1 and `FreshQueueName` settle how an install knows it created its queue: the name has 32
   random hex digits. An IPP event subscription was tried first and Apple's scheduler does not support it.
@@ -12,6 +12,22 @@
   are marked failed because the scheduler's own backup changes the before and after snapshot, as in November.
 - No sink, installer or package exists, and no acceptance row changed. All evidence records need a re-seal after
   merge. Next, build the sink that conforms to `ManagedQueueInstallationSink` against a discard target (#129).
+
+# Editor tests with LabelMerge PDFs, and #119 — 2026-12-28
+
+- Source `629f1be` adds six synthetic PDFs drawn by LabelMerge's own code (`4fc0712`) and runs them through document
+  opening, the editor model, the render worker and the packed bitmap. Thermal 4x6 opens assisted at native size.
+  Letter proofs crop to the native label without the cut marks. All six Avery 5164 labels match their one-up pages.
+  The proof has no label border, so assisted opening refuses it and it needs the manual workflow.
+- #119 did not reproduce on hosted macOS 26.7.3, also not with the editor pane from before #118. It was seen on 27.0,
+  which was not tested, so it stays open. No layout code changed. `SetupWindowLayoutTests` checks every run-loop
+  commit in real windows, so it guards against this kind of fault but is not proof of a fix.
+- Evidence: hosted `macos-26` [run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374624898), 482 LabelMac
+  and 488 LabelCore tests in debug and release. Mutations in [A](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52370365779)
+  and [B](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52372492304) failed the new tests. The cut-mark ink check and
+  the window test's column-overlap and list-paint checks were not proved by mutation.
+- No acceptance row changed. Next, a person opens a PDF through the real open panel on macOS 27 (#119, #133).
+  Evidence records need a re-seal after merge.
 
 # Evidence after offline recovery and editor checks — 2026-12-28
 
