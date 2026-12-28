@@ -16,7 +16,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
   output=''
   # The second one installs and uninstalls in /Library/Printers, with the scheduler code the first one checks.
   for suite in LabelCore:LabelSchedulerTests.SchedulerQueueOperationsTests \
-    LabelMac:LabelInstallerTests.MacQueueInstallationSinkTests; do
+    LabelMac:LabelInstallerTests.QueueInstallationFilesTests,LabelInstallerTests.MacQueueInstallationSinkTests; do
     package="Packages/${suite%%:*}"
     xcrun swift build --package-path "$package" --build-tests
     bundle="$(xcrun swift build --package-path "$package" --show-bin-path)/${suite%%:*}PackageTests.xctest"

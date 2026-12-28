@@ -256,6 +256,17 @@ final class QueueInstallationFilesTests: XCTestCase {
         XCTAssertEqual(try files.removeEmptyDirectory(intent.protectedRoot), .removed)
     }
 
+    func testAReceiptThatWasReplacedKeepsTheRoot() throws {
+        let intent = try intent()
+        var sink = try sink(intent)
+        _ = try installed(&sink, intent)
+        XCTAssertEqual(try sink.files.removeFile(intent.printerDescription), .removed)
+        XCTAssertEqual(try sink.files.removeFile(intent.filter), .removed)
+        XCTAssertEqual(try sink.files.removeProtectedRootWithJournal(
+            intent.protectedRoot, journal: intent.ownershipRecord, ifJournalContentsMatch: "other"), .artifactChanged)
+        XCTAssertEqual(try names(root), ["OWNERSHIP"])
+    }
+
     func testAnotherUsersFilesAreNotReportedAsRoots() throws {
         let intent = try intent()
         // Run as root this checks nothing new, because every file here is root's.
