@@ -143,7 +143,7 @@ final class QueueInstallationFilesTests: XCTestCase {
         XCTAssertEqual(try names(parent), [])
     }
 
-    func testAnUnsignedFilterIsRefusedAndNothingStays() throws {
+    func testAnUnsignedFilterNeverGetsAQueueAndIsLeftForAManualCheck() throws {
         let script = Data("#!/bin/sh\n".utf8), intent = try intent(filter: script)
         var sink = try sink(intent, filter: script)
         XCTAssertThrowsError(try coordinator.install(intent, using: &sink)) {
@@ -254,6 +254,22 @@ final class QueueInstallationFilesTests: XCTestCase {
         XCTAssertEqual(try names(root), ["extra"])
         try FileManager.default.removeItem(at: root.appendingPathComponent("extra"))
         XCTAssertEqual(try files.removeEmptyDirectory(intent.protectedRoot), .removed)
+    }
+
+    /// The transaction checks a file before asking for its removal. This is the removal's own check.
+    func testRemovalItselfRefusesAChangedFileOrFolder() throws {
+        let intent = try intent(), files = try files(intent)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        let description = root.appendingPathComponent("label.ppd")
+        try Data("changed".utf8).write(to: description)
+        XCTAssertEqual(chmod(description.path, 0o644), 0)
+        XCTAssertEqual(try files.removeFile(intent.printerDescription), .artifactChanged)
+        XCTAssertEqual(try Data(contentsOf: description), Data("changed".utf8))
+
+        try FileManager.default.removeItem(at: description)
+        XCTAssertEqual(chmod(root.path, 0o700), 0)
+        XCTAssertEqual(try files.removeEmptyDirectory(intent.protectedRoot), .artifactChanged)
+        XCTAssertEqual(try names(parent), ["Payload"])
     }
 
     func testAReceiptThatWasReplacedKeepsTheRoot() throws {

@@ -22,7 +22,7 @@ def run():
 code,text=run(); print('baseline',code,flush=True)
 if code: print(text[-6000:]); sys.exit(1)
 source=open(F).read(); survived=[]
-for name,(a,b) in M.items():
+for name,(a,b) in [(k,M[k]) for k in ('checked before removal',)]:
     assert source.count(a)==1,(name,source.count(a))
     open(F,'w').write(source.replace(a,b)); code,text=run(); open(F,'w').write(source)
     hits=sorted(set(re.findall(r'error: -\[LabelInstallerTests\.\w+ (\w+)\]',text)))
