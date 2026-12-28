@@ -5,7 +5,7 @@
       "acceptanceID": "M2-AC04",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/BitmapLayout.swift",
@@ -34,8 +34,8 @@
           "sha256": "d4a4d440352af1d41681f929dccab411588a5f8a5327c11c8c837cb685f696a1"
         },
         {
-          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
-          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md",
+          "sha256": "afb849d14e41cf6612abce22daee9e2bf8b63e0d2aa8f20691b646ca00d683c8"
         }
       ]
     },
@@ -43,7 +43,7 @@
       "acceptanceID": "M2-AC13",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/PhysicalGeometry.swift",
@@ -124,8 +124,8 @@
           "sha256": "d4a4d440352af1d41681f929dccab411588a5f8a5327c11c8c837cb685f696a1"
         },
         {
-          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
-          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md",
+          "sha256": "afb849d14e41cf6612abce22daee9e2bf8b63e0d2aa8f20691b646ca00d683c8"
         }
       ]
     },
@@ -133,7 +133,7 @@
       "acceptanceID": "M3-AC03",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ZPLControlProtocolCoverage.swift",
@@ -182,8 +182,8 @@
           "sha256": "3445d1f5366ccfe3e5a6ea5a51bf1a39661da65df72e43d81154db25ca6dc4a2"
         },
         {
-          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
-          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md",
+          "sha256": "afb849d14e41cf6612abce22daee9e2bf8b63e0d2aa8f20691b646ca00d683c8"
         }
       ]
     },
@@ -191,7 +191,7 @@
       "acceptanceID": "M2-AC05",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelMac/Sources/LabelMac/WorkerBitmapBinding.swift",
@@ -240,8 +240,8 @@
           "sha256": "3445d1f5366ccfe3e5a6ea5a51bf1a39661da65df72e43d81154db25ca6dc4a2"
         },
         {
-          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
-          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md",
+          "sha256": "afb849d14e41cf6612abce22daee9e2bf8b63e0d2aa8f20691b646ca00d683c8"
         }
       ]
     },
@@ -249,7 +249,7 @@
       "acceptanceID": "M4-AC03",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/LabelOrderPlan.swift",
@@ -286,8 +286,8 @@
           "sha256": "197dbee5a598c211323efa537e755611e38a2094741b213f571aaf3e29feb0ab"
         },
         {
-          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
-          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md",
+          "sha256": "afb849d14e41cf6612abce22daee9e2bf8b63e0d2aa8f20691b646ca00d683c8"
         }
       ]
     },
@@ -295,7 +295,7 @@
       "acceptanceID": "M4-AC04",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ExtractionPlan.swift",
@@ -328,8 +328,8 @@
           "sha256": "197dbee5a598c211323efa537e755611e38a2094741b213f571aaf3e29feb0ab"
         },
         {
-          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
-          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md",
+          "sha256": "afb849d14e41cf6612abce22daee9e2bf8b63e0d2aa8f20691b646ca00d683c8"
         }
       ]
     },
@@ -337,7 +337,7 @@
       "acceptanceID": "M4-AC05",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ExtractionPlan.swift",
@@ -366,8 +366,8 @@
           "sha256": "197dbee5a598c211323efa537e755611e38a2094741b213f571aaf3e29feb0ab"
         },
         {
-          "path": "docs/validation/EVIDENCE-OFFLINE-EDITOR-2026-12-28.md",
-          "sha256": "80db258a897a9ed7683d2c5f27b1583d6b2a501629c3f791a108ab4e2b17c5a0"
+          "path": "docs/validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md",
+          "sha256": "afb849d14e41cf6612abce22daee9e2bf8b63e0d2aa8f20691b646ca00d683c8"
         }
       ]
     },
@@ -375,7 +375,7 @@
       "acceptanceID": "M2-AC09",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/BitmapLayout.swift",
@@ -421,7 +421,7 @@
       "acceptanceID": "M4-AC02",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/PDFPageGeometry.swift",
@@ -475,7 +475,7 @@
       "acceptanceID": "M4-AC13",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/ReferenceWorkflows.swift",
@@ -513,7 +513,7 @@
       "acceptanceID": "M2-AC02",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelMac/Sources/LabelMac/WorkflowEditor.swift",
@@ -575,7 +575,7 @@
       "acceptanceID": "M2-AC12",
       "level": "I",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelMac/Sources/LabelDriverCLI/main.swift",
@@ -625,7 +625,7 @@
       "acceptanceID": "M4-AC07",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelMac/Sources/LabelMac/WorkflowEditor.swift",
@@ -731,7 +731,7 @@
       "acceptanceID": "M4-AC08",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "Packages/LabelCore/Sources/LabelCore/WorkflowProfileJSON.swift",
@@ -785,7 +785,7 @@
       "acceptanceID": "M5-AC12",
       "level": "A",
       "state": "pass",
-      "sourceSHA": "7e9a32f2b7c9201aa0c16741751736fa6eeee05d",
+      "sourceSHA": "40db28173c879326bfbd6e1e2b779ce6ad4834d8",
       "implementation": [
         {
           "path": "scripts/build-local-app.sh",

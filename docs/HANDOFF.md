@@ -1,4 +1,12 @@
-# Update command and fresh queue names — 2026-12-28 (latest)
+# Evidence after the update command and editor tests — 2026-12-28 (latest)
+
+- #190 merged as `4ef1b6d` and #189 as `40db281`. All 168 references across fifteen records matched on merged main and
+  their source bindings moved. The M2-AC12 benchmark was not measured again.
+  See the [receipt](validation/EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28.md).
+- No acceptance row changed. Next, build the scheduler sink against a discard target (#129). A person still needs to
+  check #119 and #133 on macOS 27.
+
+# Update command and fresh queue names — 2026-12-28
 
 - `make update` (M5.1) builds the latest published release from source and replaces the installed app. It
   downloads no binary and replaces only an app built from unmodified, older source. There is no published release yet, so an update
