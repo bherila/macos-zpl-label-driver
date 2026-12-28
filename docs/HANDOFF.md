@@ -1,4 +1,17 @@
-# #130 recorded and re-sealed; D21 corrected — 2026-11-10 (latest)
+# Offline setup app installation — 2026-12-27 (latest)
+
+- Source `51dcd7adccf7` adds first-install and launch shortcuts for the offline editor (M5.1 and M5.6).
+  No acceptance boxes changed. A user-local app copy grants no scheduler or hardware capability.
+- Local Apple Silicon, macOS 27, SDK 27, Swift 6.4. Repository preflight, manifest audit, 301 Python
+  tests, 486 LabelCore tests and 471 LabelMac tests passed. Both accelerator configurations passed.
+  A temporary install with spaces matched the built app. Existing directories, dangling links,
+  a linked destination directory, simulated sudo and a damaged worker were refused. Removing the
+  exclusive rename or signature guard in disposable copies made the corresponding test fail.
+- GUI, clean-machine installation, CUPS installation and physical output remain unverified.
+  Next, try the native fixture in the installed editor. The queue transaction remains open in
+  [#129](https://github.com/bherila/macos-zpl-label-driver/issues/129). Re-seal after merge.
+
+# #130 recorded and re-sealed; D21 corrected — 2026-11-10
 
 | PR | Slice | Squashed to |
 |---|---|---|
