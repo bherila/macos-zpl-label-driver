@@ -1085,8 +1085,8 @@ public struct QueueInstallationTransaction {
     ///
     /// `lpadmin` alone cannot tell creation from modification, so a seam that
     /// trusts its reply reports `ambiguousCreateOrModify` and never reaches
-    /// `completed` here. The proof comes from the scheduler's own events; see
-    /// `SchedulerCreationEvidence` and ADR 0005 B1.
+    /// `completed` here. What rules out an existing queue is a name nobody else
+    /// can have used; see `FreshQueueName` and ADR 0005 B1.
     public mutating func complete<Sink: QueueInstallationEffectSink>(
         using sink: inout Sink
     ) throws -> QueueInstallationOutcome {

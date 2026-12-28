@@ -188,23 +188,27 @@ Decision 3 requires the transaction to refuse an existing queue, and the model n
 `ambiguousCreateOrModify` result. `lpadmin -p` is create-or-modify and replies the same way for both, so
 an installer that relied on its reply could never complete.
 
-**B1. The scheduler's events supply the proof.** The sink opens an IPP pull subscription for
-`printer-added`, `printer-modified` and `printer-deleted`, sends the create request, then reads the events.
-Exactly one `printer-added` for the name and nothing else, in a record that starts at 1 with no gaps, is
-`exclusiveCreation`. Every other result is ambiguous, including a record that can't be read. If another
-administrator's queue appeared first, the scheduler reports `printer-modified` for ours. The rule is
-`SchedulerCreationEvidence` in `LabelCore`.
+**B1. The queue's name is new each time.** The installer names its queue with a readable prefix and 32
+random hex digits. Nobody else can already have a queue with that name, so a successful create request
+created it. The rule is `FreshQueueName` in `LabelCore`. People see the queue's description, "Zebra GC420d"
+for example, and the name only in tools such as `lpstat`. Preconditions still refuse a name that is
+present, and completion still requires the installation token, destination and driver to read back.
 
-**What was observed.** On Linux with CUPS 2.4.7, in an isolated scheduler: a new queue gave one
-`printer-added`, and a second request for the same name gave `printer-modified`. A default option set with
-`lpadmin -o name-default=value` read back, which gives the installation token a home, and the installed PPD
-was byte-identical to the one supplied. **Apple's scheduler has not been observed doing any of this.** The
-hosted spike now records all three. If it differs, B1 does not hold there and the model keeps refusing.
+**B2. An update keeps the queue.** A second installation would get another name, and macOS would treat it as
+a different printer: the default-printer choice and the queue's saved presets would not follow. Replacing the
+filter must therefore leave the queue in place. No update path exists yet.
 
-**What this does not change.** It detects a lost race after the fact and does not prevent one: the other
-administrator's queue has been modified by then, and it is left in place for a person to inspect. The A3 lock
-still covers cooperating processes only, and removal is still not atomic against anyone else. No sink exists,
-nothing is installed, and the status above is unchanged.
+**What was observed.** The first proposal was an IPP event subscription, because CUPS 2.4.7 on Linux reports
+`printer-added` for a new queue and `printer-modified` for an existing one. **Apple's scheduler refused it**:
+macOS 26.7.3 (25G342), CUPS 2.3.4, answered `Create-Printer-Subscriptions not supported` in a
+[hosted run](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52374570509) on 2026-12-28. In the
+same run a default option set with `lpadmin -o name-default=value` read back, which gives the installation
+token a home, and the installed PPD was byte-identical to the one supplied.
+
+**What this does not change.** An administrator who reads the new name and changes the queue is still possible;
+the token, destination and driver checks are what catch that. The A3 lock still covers cooperating processes
+only, and removal is still not atomic against anyone else. No sink exists, nothing is installed, and the
+status above is unchanged.
 
 [#162]: https://github.com/bherila/macos-zpl-label-driver/issues/162
 
