@@ -1,4 +1,12 @@
-# Installer sink for a discard queue — 2026-12-28 (latest)
+# M1 discard queue scripts read lpstat correctly — 2026-12-28 (latest)
+
+- `lpstat -v` leaves out the `file:` of a file address, on Linux and on hosted macOS 26. `m1-discard-file-sink.sh` and
+  `check_m1_ipp_readback.py` expected it, so they would have refused a correct discard queue: the first would have stopped
+  its installation halfway and then refused to remove the queue. Neither has a recorded run against a real queue.
+- Checked with replayed output only. No queue was installed, and no acceptance row changed. All evidence records need a
+  re-seal after merge.
+
+# Installer sink for a discard queue — 2026-12-28
 
 - For #129, `LabelInstaller` puts the driver files and one queue in place and removes them again, and
   `LabelScheduler` holds its queue half. ADR 0005 B3 says how it behaves and what it does not guarantee. It

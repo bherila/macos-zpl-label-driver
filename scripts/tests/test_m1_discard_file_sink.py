@@ -292,6 +292,18 @@ printf '%s\n' "$events"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "QFOR")
 
+    def test_the_queue_address_is_compared_as_lpstat_prints_it(self) -> None:
+        for shown, expected in [("///dev/null", 0), ("usb://SYNTHETIC", 1), ("///dev/null2", 1)]:
+            harness = f"""
+set -euo pipefail
+export M1_TRANSACTION_SOURCE_ONLY=1
+source {str(SCRIPT)!r}
+controlled_lpstat() {{ printf 'device for %s: %s\\n' "$2" {shown!r}; }}
+queue_uri_matches
+"""
+            result = subprocess.run(["bash", "-c", harness], capture_output=True, text=True)
+            self.assertEqual(result.returncode, expected, (shown, result.stderr))
+
     def test_recovery_retains_everything_on_changed_uri(self) -> None:
         result = self.run_recovery_harness("""
 queue_state() { return 0; }

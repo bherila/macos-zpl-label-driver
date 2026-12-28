@@ -169,7 +169,8 @@ def verify(job_id: str | None) -> None:
         raise Rejected("SCHEDULER_UNREACHABLE")
     if job_id is not None:
         actual = bounded_command(["/usr/bin/lpstat", "-h", observed, "-v", QUEUE], deadline)
-        if actual != f"device for {QUEUE}: file:///dev/null\n".encode():
+        # lpstat leaves out the "file:" of a file address and prints every other scheme.
+        if actual != f"device for {QUEUE}: ///dev/null\n".encode():
             raise Rejected("DISCARD_URI_MISMATCH")
     # Immutable program literals only: no external instruction file, INCLUDE,
     # FILE, repeat directive or caller-provided operation/URI can be selected.

@@ -99,6 +99,15 @@ class M1IPPReadbackTests(unittest.TestCase):
             self.assertEqual(client.call_count, 3)
             self.assertTrue(all(call.args[0][0] == "/usr/bin/lpstat" for call in client.call_args_list))
 
+    def test_the_discard_queue_is_recognized_as_lpstat_prints_it(self):
+        replies = [b"/synthetic/socket\n", b"scheduler is running\n",
+                   f"device for {readback.QUEUE}: ///dev/null\n".encode(), b""]
+        with patch.dict(os.environ, {}, clear=True), \
+                patch.object(readback, "socket_uri", return_value="ipp://%2Fsynthetic%2Fsocket/printers/LabelProbe_DISCARDS_JOBS"), \
+                patch.object(readback, "bounded_command", side_effect=replies) as client:
+            readback.verify("207")
+            self.assertEqual(client.call_args.args[0][0], "/usr/bin/ipptool")
+
     def test_unsuccessful_namespace_query_is_not_absence(self):
         with self.assertRaisesRegex(readback.Rejected, "READBACK_REJECTED"):
             readback.bounded_command([sys.executable, "-c", "raise SystemExit(1)"], time.monotonic() + 3)
