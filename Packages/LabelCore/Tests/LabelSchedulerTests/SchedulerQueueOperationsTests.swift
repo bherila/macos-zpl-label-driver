@@ -133,8 +133,8 @@ final class SchedulerQueueOperationsTests: XCTestCase {
         let acquisition = try setup.operations.createQueue(
             setup.intent.queue, describedBy: setup.intent.printerDescription,
             deliveringTo: setup.intent.destination, incarnation: token)
-        addTeardownBlock { [socket] in
-            _ = SchedulerCommand(socketPath: socket).run("lpadmin", ["-x", setup.intent.queue.name])
+        addTeardownBlock { [socket, name = setup.intent.queue.name] in
+            _ = SchedulerCommand(socketPath: socket).run("lpadmin", ["-x", name])
         }
         return acquisition
     }
