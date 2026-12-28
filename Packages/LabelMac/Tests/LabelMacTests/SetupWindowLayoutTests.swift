@@ -34,7 +34,9 @@ final class SetupWindowLayoutTests: XCTestCase {
     private func explore(_ name: String, width: CGFloat) throws {
         let controller = try makeController()
         try run(name, controller) {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SetupRootView(controller: controller)))
+            let window = UnconstrainedWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 760),
+                styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+            window.contentViewController = NSHostingController(rootView: SetupRootView(controller: controller))
             window.isReleasedWhenClosed = false
             window.setContentSize(NSSize(width: width, height: 760))
             return window
@@ -43,6 +45,7 @@ final class SetupWindowLayoutTests: XCTestCase {
 
     private func run(_ name: String, _ controller: SetupAppController, makeWindow: @MainActor () -> NSWindow?) throws {
         _ = NSApplication.shared
+        print("LAYOUT119 screen \(NSScreen.screens.map { "\($0.frame) x\($0.backingScaleFactor)" }) os \(ProcessInfo.processInfo.operatingSystemVersionString)")
         let documents = try XCTUnwrap(controller.documents)
         let recorder = Recorder(name)
         defer { recorder.stop() }
@@ -61,10 +64,12 @@ final class SetupWindowLayoutTests: XCTestCase {
         }
         pump(0.2)
         recorder.phase = "window1-open"
+        var film = Film(first)
         documents.open(fixture("letter-one"), mode: .manual)
         XCTAssertTrue(pump(20) { documents.editor != nil && !documents.isOpening })
         recorder.sample("editor-published")
         pump(0.7)
+        recorder.report(film.stop(), first)
         recorder.dump(first)
 
         recorder.phase = "window2-editor"
@@ -72,16 +77,35 @@ final class SetupWindowLayoutTests: XCTestCase {
         second.appearance = NSAppearance(named: .aqua)
         recorder.windows = [first, second]
         recorder.sample("created")
+        film = Film(second)
         second.orderFrontRegardless()
         recorder.sample("ordered")
         pump(0.7)
+        recorder.report(film.stop(), second)
 
-        recorder.phase = "reopen"
-        let previous = documents.editor
-        documents.open(fixture("a4-one"), mode: .manual)
-        XCTAssertTrue(pump(20) { documents.editor !== previous && !documents.isOpening })
-        recorder.sample("editor-published")
+        recorder.phase = "window2-scroll"
+        film = Film(second)
+        if let split = recorder.split(second) { split.scrollToVisible(split.bounds) }
         pump(0.7)
+        recorder.report(film.stop(), second)
+
+        for round in 0..<4 {
+            recorder.phase = "reopen\(round)"
+            let previous = documents.editor
+            film = Film(round % 2 == 0 ? first : second)
+            documents.open(fixture(round % 2 == 0 ? "a4-one" : "letter-one"), mode: .manual)
+            XCTAssertTrue(pump(20) { documents.editor !== previous && !documents.isOpening })
+            recorder.sample("editor-published")
+            pump(0.5)
+            recorder.report(film.stop(), round % 2 == 0 ? first : second)
+        }
+        recorder.phase = "resize"
+        for width: CGFloat in [820, 1_000, 1_400, 900, 820] {
+            film = Film(first)
+            first.setContentSize(NSSize(width: width, height: 760))
+            pump(0.3)
+            recorder.report(film.stop(), first)
+        }
         XCTAssertNil(documents.error)
         for window in [second, first] { window.orderOut(nil); window.close() }
         pump(0.1)
@@ -209,6 +233,26 @@ private final class Recorder: NSObject {
         return pixels.reduce(0) { $0 + ($1 < 110 ? 1 : 0) }
     }
 
+    func split(_ window: NSWindow) -> NSSplitView? { window.contentView.flatMap { find($0, NSSplitView.self) } }
+
+    /// Compares every distinct on-screen frame with the settled one inside each pane.
+    func report(_ frames: [Film.Frame], _ window: NSWindow) {
+        guard let split = split(window), let last = frames.last else { return log("film: \(frames.count) frames, no split") }
+        let height = window.frame.height
+        let visible = (split.enclosingScrollView?.documentVisibleRect).map { split.convert($0, from: split.enclosingScrollView!.documentView) }
+        let panes = split.arrangedSubviews.prefix(2).map { pane -> CGRect in
+            let clipped = visible.map { pane.bounds.intersection(pane.convert($0, from: split)) } ?? pane.bounds
+            guard !clipped.isEmpty else { return .zero }
+            let r = pane.convert(clipped, to: nil)
+            return CGRect(x: r.minX, y: height - r.maxY, width: r.width, height: r.height).insetBy(dx: 2, dy: 2)
+        }
+        log("film panes on screen \(panes.map { short($0) }) distinct \(frames.count)")
+        for frame in frames {
+            let parts = panes.map { "ink \(frame.ink($0)) differs \(frame.differs(last, $0))" }
+            log("film \(String(format: "%.3f", frame.time)) \(frame.width)x\(frame.height) left[\(parts[0])] right[\(parts[1])]")
+        }
+    }
+
     func outerScroll(_ window: NSWindow) -> NSScrollView? {
         window.contentView.flatMap { find($0, NSScrollView.self) }
     }
@@ -231,5 +275,62 @@ private final class Recorder: NSObject {
 
     private func short(_ r: NSRect) -> String {
         "(\(Int(r.minX)),\(Int(r.minY)) \(Int(r.width))x\(Int(r.height)))"
+    }
+}
+
+private final class UnconstrainedWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+/// Photographs one of this process's own windows from another thread, keeping frames that changed.
+private final class Film: @unchecked Sendable {
+    struct Frame: Sendable {
+        let time: Double, width: Int, height: Int, pixels: [UInt8]
+        private func each(_ rect: CGRect, _ body: (Int) -> Void) {
+            let x0 = max(0, Int(rect.minX)), x1 = min(width, Int(rect.maxX)), y0 = max(0, Int(rect.minY)), y1 = min(height, Int(rect.maxY))
+            guard x0 < x1, y0 < y1 else { return }
+            for y in y0..<y1 { for x in x0..<x1 { body(y * width + x) } }
+        }
+        func ink(_ rect: CGRect) -> Int { var n = 0; each(rect) { if pixels[$0] < 110 { n += 1 } }; return n }
+        func differs(_ other: Frame, _ rect: CGRect) -> Int {
+            guard other.width == width, other.height == height else { return -1 }
+            var n = 0
+            each(rect) { if abs(Int(pixels[$0]) - Int(other.pixels[$0])) > 40 { n += 1 } }
+            return n
+        }
+    }
+    private typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+    private let lock = NSLock(), done = DispatchSemaphore(value: 0)
+    private var frames: [Frame] = [], stopping = false
+
+    @MainActor init(_ window: NSWindow) {
+        let number = UInt32(max(0, window.windowNumber))
+        Thread.detachNewThread { [self] in
+            defer { done.signal() }
+            guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return print("LAYOUT119 film unavailable") }
+            let capture = unsafeBitCast(symbol, to: Capture.self), start = Date()
+            while !lock.withLock({ stopping }) {
+                autoreleasepool {
+                    guard let image = capture(.null, 8, number, 1 | 16)?.takeRetainedValue() else { return }
+                    var pixels = [UInt8](repeating: 255, count: image.width * image.height)
+                    pixels.withUnsafeMutableBytes { buffer in
+                        CGContext(data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+                                  bytesPerRow: image.width, space: CGColorSpaceCreateDeviceGray(),
+                                  bitmapInfo: CGImageAlphaInfo.none.rawValue)?
+                            .draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+                    }
+                    if frames.last?.pixels != pixels {
+                        frames.append(Frame(time: Date().timeIntervalSince(start), width: image.width, height: image.height, pixels: pixels))
+                    }
+                }
+                usleep(2_000)
+            }
+        }
+    }
+
+    func stop() -> [Frame] {
+        lock.withLock { stopping = true }
+        done.wait()
+        return frames
     }
 }

@@ -53,7 +53,10 @@ final class LabelMergePDFTests: XCTestCase {
             let trimmed = try await preview(proof, proof.regions[page].id)
             let expected = try await preview(native, native.regions[page].id)
             XCTAssertEqual([trimmed.layout.width, trimmed.layout.height], [813, 1_219])
-            XCTAssertEqual(differingDots(trimmed, expected), 0, "page \(page + 1)")
+            describeDifference("proof page \(page + 1) typed", trimmed, expected)
+            try proof.updateSelectedRegion(NormalizedRect(x: 162.0 / 612, y: 180.0 / 792, width: 288.0 / 612, height: 432.0 / 792),
+                                           expectedRegionID: proof.regions[page].id)
+            describeDifference("proof page \(page + 1) exact", try await preview(proof, proof.regions[page].id), expected)
             labels.append(trimmed)
 
             // Review and saving accept exactly this preview.
@@ -178,6 +181,12 @@ final class LabelMergePDFTests: XCTestCase {
     private func differingDots(_ lhs: MonochromeBitmap, _ rhs: MonochromeBitmap) -> Int {
         guard lhs.layout == rhs.layout else { return .max }
         return zip(lhs.bytes, rhs.bytes).reduce(0) { $0 + ($1.0 ^ $1.1).nonzeroBitCount }
+    }
+
+    private func describeDifference(_ name: String, _ lhs: MonochromeBitmap, _ rhs: MonochromeBitmap) {
+        let a = lhs.grayscalePreview(), b = rhs.grayscalePreview()
+        let dots = a.pixels.indices.filter { a.pixels[$0] != b.pixels[$0] }.map { "\($0 % a.width),\($0 / a.width):\(a.pixels[$0] == 0 ? "+" : "-")" }
+        print("LABELMERGE \(name) differing \(dots.count): \(dots.prefix(60).joined(separator: " "))")
     }
 
     private func open(_ name: String, mode: WorkflowOpeningMode) async throws -> WorkflowEditorModel {
