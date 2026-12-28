@@ -198,7 +198,7 @@ public final class WorkflowEditorModel: ObservableObject {
         let size = rule.expectedInput.uprightPhysicalSize
         let rect = try NormalizedRect(
             x: left / size.width.value,
-            y: (size.height.value - top - height) / size.height.value,
+            y: top / size.height.value,
             width: width / size.width.value,
             height: height / size.height.value
         )
@@ -588,6 +588,7 @@ public struct WorkflowEditorView: View {
     }
     @State private var pendingSkip: PendingSkip?
     @State private var confirmingSkip = false
+    @State private var mutationSettled = false
     @State private var skipReason: NonLabelPageReason = .instructions
 
     public init(model: WorkflowEditorModel, workerExecutable: URL? = nil) {
@@ -617,6 +618,7 @@ public struct WorkflowEditorView: View {
             // then could not be confirmed, saved or approved at all.
             //
             // Controls that commit a revision must not depend on scroll position.
+            VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         mediaSummary
@@ -631,6 +633,12 @@ public struct WorkflowEditorView: View {
                         if let region = selectedRegion { regionControls(region) }
                         sourceReferenceView
                         previewView
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 8) {
                     previewReviewControls
                     if let error = model.lastError {
                         Text(error).foregroundStyle(.red).accessibilityLabel("Editor error: \(error)")
@@ -655,13 +663,14 @@ public struct WorkflowEditorView: View {
                 }
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                }
+            }
             .frame(minWidth: 480)
         }
         // NSSplitView has no intrinsic vertical extent. In the setup's outer
         // ScrollView it otherwise reserves zero height and paints over siblings.
         // Both panes stay in this viewport; details scroll independently.
-        .frame(height: 720)
+        .frame(height: mutationSettled ? 720 : nil)
+        .onAppear { DispatchQueue.main.async { mutationSettled = true } }
         .onDisappear { model.cancelPreview(); model.cancelSourcePreview() }
         .confirmationDialog("Mark this source page as non-label?", isPresented: $confirmingSkip,
                             titleVisibility: .visible) {
@@ -844,7 +853,7 @@ public struct WorkflowEditorView: View {
         // Capped like the source reference below. Without a maximum, a
         // scaledToFit 4x6 bitmap grows with the pane width and can exceed the
         // pane's whole 720-point allocation on a wide display.
-        }.frame(maxWidth: .infinity, minHeight: 240)
+        }.frame(maxWidth: .infinity, minHeight: 240, maxHeight: 300)
     }
 
     private var sourceReferenceView: some View {

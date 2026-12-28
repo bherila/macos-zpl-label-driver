@@ -232,7 +232,7 @@ public enum WorkflowEditorBootstrap {
         )
         let canvas = try DotCanvas(
             physicalSize: reference.outputStock,
-            resolution: DotResolution(xDotsPerMillimeter: 8, yDotsPerMillimeter: 8)
+            resolution: DotResolution(xDotsPerMillimeter: 7.5, yDotsPerMillimeter: 7.5)
         )
         return WorkflowEditorModel(
             draft: WorkflowProfileDraft(profile: profile),

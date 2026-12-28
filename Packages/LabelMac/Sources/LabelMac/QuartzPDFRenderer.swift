@@ -341,7 +341,7 @@ public enum QuartzPDFRenderer {
     }
 
     private static func geometry(of page: CGPDFPage) throws -> PDFPageBox {
-        let crop = page.getBoxRect(.trimBox).intersection(page.getBoxRect(.mediaBox))
+        let crop = page.getBoxRect(.cropBox).intersection(page.getBoxRect(.mediaBox))
         guard !crop.isNull, !crop.isEmpty else { throw Error.invalidPageGeometry }
         var userUnit: CGPDFReal = 1
         if let dictionary = page.dictionary {
