@@ -41,6 +41,23 @@ unchanged() {
   diff "$work/before" "$work/after" >&2 || true
   fail "$1: the system is not as it was"
 }
+# Waits until a snapshot shows every trace of an installation. The scheduler writes printers.conf
+# about half a minute late, so without this an uninstall could be compared before anything was written.
+seen_in_snapshot() {
+  local missing trace
+  for _ in $(seq 24); do
+    snapshot "$work/installed"
+    missing=''
+    for trace in "device for $1" 'io.github.bherila.macos-zpl-label-driver.test-queue' "$tool" "$root/label.ppd" \
+      "/private/etc/cups/ppd/$1.ppd" "<Printer $1>"; do
+      grep -qF -- "$trace" "$work/installed" || missing+=" $trace"
+    done
+    [[ -n "$missing" ]] || return 0
+    sleep 5
+  done
+  fail "the snapshot does not show$missing"
+}
+test_queue() { lpstat -v | sed -n 's/^device for \(LabelTestQueue_[0-9a-f]\{32\}\): \/\/\/dev\/null$/\1/p'; }
 install_package() { sudo -n installer -pkg "$1" -target / 2>&1; }
 
 snapshot "$work/before"
@@ -53,19 +70,14 @@ if install_package "$work/damaged.pkg"; then fail 'a damaged package installed';
 unchanged 'a damaged package leaves nothing'
 
 install_package "$package" || fail 'the package did not install'
-queue="$(lpstat -v | sed -n 's/^device for \(LabelTestQueue_[0-9a-f]\{32\}\): \/\/\/dev\/null$/\1/p')"
+queue="$(test_queue)"
 [[ -n "$queue" && "$queue" != *$'\n'* ]] || fail 'there is not exactly one test queue'
 codesign --verify --strict "$root/labelcapture-filter" || fail 'the installed filter is not signed'
 [[ "$(sudo -n stat -f '%Su:%Sg %Lp' "$support" "$tool" "$root" "$root/labelcapture-filter" "$root/label.ppd" "$root/OWNERSHIP")" \
   == $'root:wheel 700\nroot:wheel 755\nroot:wheel 755\nroot:wheel 755\nroot:wheel 644\nroot:wheel 644' ]] ||
   fail 'the installed files do not have the planned owners and permissions'
 [[ "$(lpstat -p "$queue")" == *disabled* ]] || fail 'the new queue is not stopped'
-# The comparison is worth something only if it sees all of this.
-snapshot "$work/installed"
-for trace in "device for $queue" 'io.github.bherila.macos-zpl-label-driver.test-queue' "$tool" "$root/label.ppd" \
-  "/private/etc/cups/ppd/$queue.ppd" "<Printer $queue>"; do
-  grep -qF -- "$trace" "$work/installed" || fail "the snapshot does not show $trace"
-done
+seen_in_snapshot "$queue"
 echo "ok: installed $queue"
 
 if install_package "$package"; then fail 'it installed twice'; fi
@@ -85,5 +97,6 @@ sudo -n "$tool" uninstall || fail 'it did not uninstall'
 unchanged 'uninstalling restores the system'
 
 install_package "$package" || fail 'it did not install again'
+seen_in_snapshot "$(test_queue)"
 sudo -n "$tool" uninstall || fail 'it did not uninstall again'
 unchanged 'installing again after an uninstall works'
