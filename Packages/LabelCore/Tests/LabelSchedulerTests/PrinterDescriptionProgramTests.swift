@@ -12,11 +12,13 @@ final class PrinterDescriptionProgramTests: XCTestCase {
     func testTheOneProgramIsFound() {
         XCTAssertEqual(path("*PPD-Adobe: \"4.3\"\n" + filter + "*NickName: \"filter\"\n"), "/opt/label/filter")
         XCTAssertEqual(path("*cupsVersion: 2.3\r\n" + filter2), "/opt/label/filter")
+        // One program for two kinds of input is still one program.
+        XCTAssertEqual(path(filter + filter2), "/opt/label/filter")
     }
 
     func testAnythingThatCouldRunSomethingElseIsNotAnswered() {
         XCTAssertNil(path("*PPD-Adobe: \"4.3\"\n"))
-        for extra in [filter, filter2, "*CUPSFILTER: \"text/plain 0 /other\"\n",
+        for extra in ["*cupsFilter2: \"text/plain a/b 0 /other\"\n", "*CUPSFILTER: \"text/plain 0 /other\"\n",
                       "*cupsPreFilter: \"application/pdf 0 /other\"\n", "*cupsPortMonitor usb: \"/other\"\n",
                       "*cupsCommands: \"Clean\"\n", "*Include: \"/other.ppd\"\n"] {
             XCTAssertNil(path(filter + extra), extra)

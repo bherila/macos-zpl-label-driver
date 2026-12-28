@@ -27,7 +27,7 @@ public struct PhysicalDeviceIdentity: Equatable, Sendable {
         lockName = coordinationID.sha256
     }
 
-    fileprivate var filename: String { "device-\(lockName).lock" }
+    var filename: String { "device-\(lockName).lock" }
 }
 
 public enum PhysicalDeviceLeaseError: Error, Equatable, Sendable {

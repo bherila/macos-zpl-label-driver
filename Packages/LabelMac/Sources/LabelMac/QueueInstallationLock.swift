@@ -12,13 +12,13 @@ public struct MacQueueInstallationLock: QueueInstallationLock {
     static let domain = "queue-installation-v1"
 
     public init() {
-        directory = URL(fileURLWithPath: "/Library/Printers/LabelPrinterDriver-Coordination")
+        directory = URL(fileURLWithPath: Self.folder)
         owner = 0
         group = 0
     }
 
     // An unprivileged test exercises the identical lock against a private directory.
-    init(testDirectory: URL) {
+    package init(testDirectory: URL) {
         directory = testDirectory
         owner = geteuid()
         group = getegid()
@@ -45,6 +45,31 @@ public struct MacQueueInstallationLock: QueueInstallationLock {
             throw PhysicalDeviceLeaseError.invalidLockDirectory
         }
         return try operation()
+    }
+
+    package static let folder = "/Library/Printers/LabelPrinterDriver-Coordination"
+
+    /// Removes the folder the lock lives in, the lock and the one other file a package put there.
+    /// Anything else in it stops the removal of the folder. Whoever was waiting for the lock is
+    /// refused, because the folder it checks is gone.
+    ///
+    /// - Parameter check: runs while the lock is held, before anything is removed.
+    package func removeFolder(containing companion: String, after check: () throws -> Void) throws {
+        try withExclusiveAccess {
+            try check()
+            let fd = open(directory.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW_ANY | O_DIRECTORY)
+            guard fd >= 0 else { throw PhysicalDeviceLeaseError.invalidLockDirectory }
+            defer { close(fd) }
+            let lock = try PhysicalDeviceIdentity(stableIdentifier: Self.domain).filename
+            let entries = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            guard Set(entries).isSubset(of: [companion, lock]) else {
+                throw PhysicalDeviceLeaseError.unsafeLockFile
+            }
+            for name in [companion, lock] where unlinkat(fd, name, 0) != 0 && errno != ENOENT {
+                throw PhysicalDeviceLeaseError.systemFailure
+            }
+            guard rmdir(directory.path) == 0 else { throw PhysicalDeviceLeaseError.systemFailure }
+        }
     }
 }
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Stops before Installer replaces a file of an existing installation.
+if [ "$3" != / ]; then
+  echo 'The label test queue can only be installed on the running system.' >&2
+  exit 1
+fi
+for path in /Library/Printers/LabelPrinterDriver-Coordination /Library/Printers/LabelPrinterDriver-TestQueue; do
+  if [ -e "$path" ] || [ -L "$path" ]; then
+    echo "$path already exists. Uninstall the label test queue first." >&2
+    exit 1
+  fi
+done
