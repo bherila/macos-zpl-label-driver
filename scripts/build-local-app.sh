@@ -3,10 +3,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 signing_mode="local-adhoc"
-if [[ "${1:-}" == "--signing-mode" && -n "${2:-}" && -z "${3:-}" ]]; then
+action=build
+if [[ $# -eq 1 && ( "$1" == --install || "$1" == --run ) ]]; then
+  action="${1#--}"
+  if [[ $EUID == 0 || -n "${SUDO_UID:-}" ]]; then
+    echo "Run as your normal user without sudo." >&2
+    exit 2
+  fi
+elif [[ "${1:-}" == "--signing-mode" && -n "${2:-}" && -z "${3:-}" ]]; then
   signing_mode="$2"
 elif [[ $# -ne 0 ]]; then
-  echo "Usage: $0 [--signing-mode local-adhoc|developer-id]" >&2
+  echo "Usage: $0 [--install|--run|--signing-mode local-adhoc|developer-id]" >&2
   exit 2
 fi
 case "$signing_mode" in
@@ -81,3 +88,9 @@ python3 scripts/check-packaged-worker.py "$app/Contents/MacOS/label-render-worke
 printf 'Built and verified local-ad-hoc app: %s\n' "$app"
 printf 'Built from source revision: %s\n' "$build_revision"
 printf 'This does not establish Gatekeeper, installation, scheduler, or printer acceptance.\n'
+
+# Use this invocation's verified bundle even when older artifacts are present.
+case "$action" in
+  install) /usr/bin/xcrun swift scripts/install-local.swift "$app" ;;
+  run) /usr/bin/open "$app" ;;
+esac

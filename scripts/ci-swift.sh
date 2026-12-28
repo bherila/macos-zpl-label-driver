@@ -88,7 +88,7 @@ if bash scripts/build-local-app.sh --signing-mode developer-id; then
   echo "Developer-ID mode unexpectedly succeeded without configured credentials." >&2
   exit 1
 fi
-bash scripts/build-local-app.sh 2>&1 | tee "$capture_dir/build-local-app.log"
+make install INSTALL_DIR="$capture_dir/Test Applications" 2>&1 | tee "$capture_dir/build-local-app.log"
 app_path="$(python3 scripts/check_native_artifacts.py built-app-path "$capture_dir/build-local-app.log")"
 assert_native_executable app-label-printer-setup "$app_path/Contents/MacOS/label-printer-setup"
 assert_native_executable app-label-render-worker "$app_path/Contents/MacOS/label-render-worker"
@@ -98,6 +98,8 @@ assert_adhoc_signature app-label-render-worker "$app_path/Contents/MacOS/label-r
 capture_tool "$capture_dir/app-info.json" /usr/bin/plutil -convert json -o - "$app_path/Contents/Info.plist"
 python3 scripts/check_native_artifacts.py bundle-metadata app-bundle "$capture_dir/app-info.json"
 
+bash scripts/test-local-install.sh "$app_path" "$capture_dir"
+
 # Wall-clock, throughput and peak memory are deliberately NOT asserted here. A
 # shared hosted runner's timing is not a baseline, and a flaky required check is
 # worse than no check; docs/VALIDATION-PLAN.md keeps those thresholds on a
@@ -106,4 +108,4 @@ python3 scripts/check_native_artifacts.py bundle-metadata app-bundle "$capture_d
 # A green run here is coverage a controller may later bind to an acceptance
 # record. It is not a checked box, and it establishes nothing about
 # installation, the scheduler, the GUI, Gatekeeper or a physical printer.
-# No installation or device I/O is performed here.
+# Only a temporary app copy is made. No system installation or device I/O.

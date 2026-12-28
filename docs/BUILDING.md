@@ -118,7 +118,11 @@ python3 -m unittest scripts.tests.test_manifest_audit
 ## Building the setup app
 
 ```sh
-bash scripts/build-local-app.sh
+make doctor                     # check macOS, SDK, Swift and scheduler availability
+make build                      # same as bash scripts/build-local-app.sh
+make run                        # build and open that exact artifact
+make install                    # build and install in ~/Applications
+open "$HOME/Applications/Label Printer Driver Setup.app"
 ```
 
 macOS on Apple Silicon only. It builds a release `label-printer-setup` and `label-render-worker`,
@@ -129,6 +133,17 @@ provisioning or notarization — verifies the signatures, and prints two lines y
 Built and verified local-ad-hoc app: <repo>/artifacts/setup-app.XXXXXX/Label Printer Driver Setup.app
 Built from source revision: 9fe4d4840a7a
 ```
+
+Run each target as your own user. The app is an offline editor. Installing it adds no queue,
+filter, backend or privileged service. To test another destination, use
+`make install INSTALL_DIR="$HOME/Test Applications"`. Choose an absolute directory path.
+Installation stages the copy in that directory, verifies the signatures and publishes it
+without overwriting an existing entry. To remove it, quit and move the app to the Trash.
+This leaves saved workflows alone. Move the old app aside before reinstalling.
+
+`make test` runs the Python and LabelCore tests, plus LabelMac tests on macOS.
+`make check` runs repository preflight, Python tests and the full macOS CI sequence,
+including a temporary app installation with collision and signature checks.
 
 Every build lands in a fresh `artifacts/setup-app.XXXXXX` directory, and nothing prunes old ones. The
 source revision is stamped into the bundle so an observation can be tied to a commit; a `-modified`
