@@ -25,3 +25,11 @@ Optional source validation uses external Poppler `pdftoppm`, pyzbar 0.1.9 and
 ZBar. Their libraries/binaries are not redistributed. Source projects:
 https://poppler.freedesktop.org/ ; https://github.com/NaturalHistoryMuseum/pyzbar ;
 https://github.com/mchehab/zbar . Ordinary CI does not install or invoke them.
+
+## LabelMerge fixture generation (development only)
+
+`tools/fixtures/labelmerge/generate.mjs` runs PDF code from a separately installed checkout of
+https://github.com/bherila/labelmerge, which uses pdf-lib 1.17.1 (MIT,
+https://github.com/Hopding/pdf-lib). The committed manifest records the exact LabelMerge commit.
+No code from either is copied here or shipped; only the generated PDFs are committed. They name the
+standard Helvetica fonts and embed no font.

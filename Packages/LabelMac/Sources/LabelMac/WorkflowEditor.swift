@@ -588,7 +588,6 @@ public struct WorkflowEditorView: View {
     }
     @State private var pendingSkip: PendingSkip?
     @State private var confirmingSkip = false
-    @State private var mutationSettled = false
     @State private var skipReason: NonLabelPageReason = .instructions
 
     public init(model: WorkflowEditorModel, workerExecutable: URL? = nil) {
@@ -669,8 +668,7 @@ public struct WorkflowEditorView: View {
         // NSSplitView has no intrinsic vertical extent. In the setup's outer
         // ScrollView it otherwise reserves zero height and paints over siblings.
         // Both panes stay in this viewport; details scroll independently.
-        .frame(height: mutationSettled ? 720 : nil)
-        .onAppear { DispatchQueue.main.async { mutationSettled = true } }
+        .frame(height: 720)
         .onDisappear { model.cancelPreview(); model.cancelSourcePreview() }
         .confirmationDialog("Mark this source page as non-label?", isPresented: $confirmingSkip,
                             titleVisibility: .visible) {
