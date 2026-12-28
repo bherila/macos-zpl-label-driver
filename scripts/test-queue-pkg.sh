@@ -60,6 +60,12 @@ codesign --verify --strict "$root/labelcapture-filter" || fail 'the installed fi
   == $'root:wheel 700\nroot:wheel 755\nroot:wheel 755\nroot:wheel 755\nroot:wheel 644\nroot:wheel 644' ]] ||
   fail 'the installed files do not have the planned owners and permissions'
 [[ "$(lpstat -p "$queue")" == *disabled* ]] || fail 'the new queue is not stopped'
+# The comparison is worth something only if it sees all of this.
+snapshot "$work/installed"
+for trace in "device for $queue" 'io.github.bherila.macos-zpl-label-driver.test-queue' "$tool" "$root/label.ppd" \
+  "/private/etc/cups/ppd/$queue.ppd" "<Printer $queue>"; do
+  grep -qF -- "$trace" "$work/installed" || fail "the snapshot does not show $trace"
+done
 echo "ok: installed $queue"
 
 if install_package "$package"; then fail 'it installed twice'; fi
