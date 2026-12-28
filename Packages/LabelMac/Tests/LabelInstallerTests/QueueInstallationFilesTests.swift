@@ -143,7 +143,7 @@ final class QueueInstallationFilesTests: XCTestCase {
         XCTAssertEqual(try names(parent), [])
     }
 
-    func testAnUnsignedFilterIsRefusedAndNothingStays() throws {
+    func testAnUnsignedFilterNeverGetsAQueueAndIsLeftForAManualCheck() throws {
         let script = Data("#!/bin/sh\n".utf8), intent = try intent(filter: script)
         var sink = try sink(intent, filter: script)
         XCTAssertThrowsError(try coordinator.install(intent, using: &sink)) {
