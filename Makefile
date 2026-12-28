@@ -1,10 +1,14 @@
-.PHONY: build install run test check doctor check-user
+.PHONY: build install update run test check doctor check-user
 
 build: check-user
 	bash scripts/build-local-app.sh
 
 install: check-user
 	bash scripts/build-local-app.sh --install
+
+# Builds the latest GitHub release from source and replaces the installed app.
+update: check-user
+	python3 scripts/update_local.py
 
 run: check-user
 	bash scripts/build-local-app.sh --run

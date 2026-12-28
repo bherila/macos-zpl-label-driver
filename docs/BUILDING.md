@@ -122,6 +122,7 @@ make doctor                     # check macOS, SDK, Swift and scheduler availabi
 make build                      # same as bash scripts/build-local-app.sh
 make run                        # build and open that exact artifact
 make install                    # build and install in ~/Applications
+make update                     # build and install the latest GitHub release
 open "$HOME/Applications/Label Printer Driver Setup.app"
 ```
 
@@ -139,7 +140,13 @@ filter, backend or privileged service. To test another destination, use
 `make install INSTALL_DIR="$HOME/Test Applications"`. Choose an absolute directory path.
 Installation stages the copy in that directory, verifies the signatures and publishes it
 without overwriting an existing entry. To remove it, quit and move the app to the Trash.
-This leaves saved workflows alone. Move the old app aside before reinstalling.
+This leaves saved workflows alone. Move the old app aside before reinstalling, or use `make update`.
+
+`make update` runs only when you ask. It looks up the latest published release on GitHub, builds that
+tag from source in a temporary worktree and swaps it in for the installed app, which goes to the Trash.
+Your checkout is left as it is and no binary is downloaded. It accepts only a `v1.2.3` tag that is on
+`main`, never replaces the app with older source, and stops if the app is open. Until a release is
+published it says so and changes nothing. It never touches a printer queue.
 
 `make test` runs the Python and LabelCore tests, plus LabelMac tests on macOS.
 `make check` runs repository preflight, Python tests and the full macOS CI sequence,

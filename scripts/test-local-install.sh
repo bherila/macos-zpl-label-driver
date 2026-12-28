@@ -34,4 +34,24 @@ cp -R "$target" "$sandbox/$name"
 printf x >>"$sandbox/$name/Contents/MacOS/label-render-worker"
 expect_refusal 'Signature verification failed' "$sandbox/invalid" "$sandbox/$name"
 [[ -z "$(ls -A "$sandbox/invalid")" ]]
+
+# An update swaps in the new bundle whole. It refuses anything that is not this
+# app, and a damaged update leaves the installed app as it was.
+replace() {
+  INSTALL_DIR="$1" /usr/bin/xcrun swift scripts/install-local.swift --replace "$2" >"$sandbox/result" 2>&1
+}
+mkdir "$sandbox/update"
+cp -R "$target" "$sandbox/update/$name"
+touch "$sandbox/update/$name/previous-build"
+if replace "$sandbox/update" "$sandbox/$name"; then echo 'Installed a damaged update' >&2; exit 1; fi
+grep -F 'Signature verification failed' "$sandbox/result"
+[[ -e "$sandbox/update/$name/previous-build" ]]
+replace "$sandbox/update" "$source_app" || { cat "$sandbox/result" >&2; exit 1; }
+diff -qr "$source_app" "$sandbox/update/$name"
+[[ "$(ls -A "$sandbox/update")" == "$name" ]]
+for directory in "$sandbox/collision" "$sandbox/links"; do
+  if replace "$directory" "$source_app"; then echo 'Replaced something that is not this app' >&2; exit 1; fi
+  grep -F 'is not this app' "$sandbox/result"
+done
+[[ -d "$sandbox/collision/$name" && ! -e "$sandbox/collision/$name/Contents" && -L "$sandbox/links/$name" ]]
 echo 'PASS: temporary offline app install, collisions, symlinks and signature failure.'
