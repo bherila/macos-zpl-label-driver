@@ -1,4 +1,16 @@
-# Evidence after the update command and editor tests — 2026-12-28 (latest)
+# Installer sink for a discard queue — 2026-12-28 (latest)
+
+- For #129, `LabelInstaller` puts the driver files and one queue in place and removes them again, and
+  `LabelScheduler` holds its queue half. ADR 0005 B3 says how it behaves and what it does not guarantee. It
+  **refuses a printer destination**, so its queues discard their jobs. No app, tool or package uses it.
+- `scripts/test-scheduler-queue.sh` tests it against a real scheduler: a private one on Linux in every pull request, and
+  Apple's own on a hosted Mac from the manual spike workflow, with a full install and uninstall. The runs are listed in
+  [#192](https://github.com/bherila/macos-zpl-label-driver/pull/192). Hosted Macs have SIP off. No printer was involved.
+- No acceptance row changed. All evidence records need a re-seal after merge.
+- Next: whether the macOS `usb` backend finds the GC420d from an address without its serial number (D24) needs the test
+  Mac. Then the package and uninstaller; anything that makes a printer installation possible waits for the maintainer.
+
+# Evidence after the update command and editor tests — 2026-12-28
 
 - #190 merged as `4ef1b6d` and #189 as `40db281`. All 168 references across fifteen records matched on merged main and
   their source bindings moved. The M2-AC12 benchmark was not measured again.

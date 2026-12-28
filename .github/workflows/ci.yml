@@ -113,10 +113,11 @@ jobs:
           # evidence record's bound revision is an ancestor of HEAD. A shallow clone cannot
           # answer that and the report fails closed, so the history is fetched.
           fetch-depth: 0
-      - name: Install the CUPS development headers
+      # The scheduler test starts a private cupsd, which is what the other two packages are for.
+      - name: Install the CUPS development headers and scheduler
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libcups2-dev
+          sudo apt-get install -y --no-install-recommends libcups2-dev cups-daemon cups-client
       - name: Record the toolchain under test
         run: |
           swift --version
@@ -136,6 +137,9 @@ jobs:
       # of the job whose entire point is to be cheap enough to run unconditionally.
       - name: Portable accelerator suite and independent ZPL oracle
         run: python3 scripts/run-accelerator-checks.py
+      # Queues that discard their jobs, on a private scheduler that listens only on a local socket.
+      - name: Queue tests against a private scheduler
+        run: bash scripts/test-scheduler-queue.sh
 
   macos:
     name: swift-macos-arm64

@@ -50,7 +50,7 @@ public struct MacQueueInstallationLock: QueueInstallationLock {
 
 /// On Darwin the descriptor query reports ENOENT when no extended ACL exists.
 /// A grant, an unfamiliar ACL or an inspection error all refuse admission.
-func noExtendedACL(_ descriptor: Int32) -> Bool {
+package func noExtendedACL(_ descriptor: Int32) -> Bool {
     if let acl = acl_get_fd_np(descriptor, ACL_TYPE_EXTENDED) {
         acl_free(UnsafeMutableRawPointer(acl))
         return false
