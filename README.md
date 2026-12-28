@@ -10,6 +10,26 @@ The goal is ordinary application printing with sharp label imaging, printer-spec
 media and workflow defaults, and automatic extraction of labels from Letter/A4 documents. Apple Silicon
 is the primary target. This project is independent of printer manufacturers and commercial driver vendors.
 
+## Install the offline setup app
+
+On Apple Silicon with macOS 26+ and Xcode, run these commands from the checkout as your
+normal user. You don't need sudo or an Apple Developer account.
+
+```sh
+make install
+open "$HOME/Applications/Label Printer Driver Setup.app"
+```
+
+This builds, signs and installs the setup app and its preview worker. **It does not add a
+printer to the macOS Print dialog or send ZPL.** To test a preview, confirm the stock and
+tear-off settings that match your setup, then open `Fixtures/generated/native-vector.pdf`
+in the app. To replace a previous build, quit and move the existing app to the Trash first.
+
+Use `make build` to build only, `make run` to try the freshly built app without installing,
+`make doctor` to check the build host, and `make test` to run the unit tests.
+See [the build guide](docs/BUILDING.md#building-the-setup-app) for a custom destination
+and the full `make check` sequence.
+
 ## Status — 2026-09-19
 
 This snapshot is dated because it will age. `python3 scripts/evidence_currency.py` prints the live figures.
@@ -27,10 +47,9 @@ This snapshot is dated because it will age. `python3 scripts/evidence_currency.p
 
 Most remaining criteria cannot be advanced from CI. Each is tracked:
 
-- **Queue installation is structurally unavailable** until a per-unit USB identity is qualified —
-  [#89](https://github.com/bherila/macos-zpl-label-driver/issues/89), implemented in
-  [#123](https://github.com/bherila/macos-zpl-label-driver/pull/123), waiting on a hands-on check in
-  [#128](https://github.com/bherila/macos-zpl-label-driver/issues/128).
+- **The printer queue installer is still missing.** [#123](https://github.com/bherila/macos-zpl-label-driver/pull/123)
+  added USB identity qualification. [#129](https://github.com/bherila/macos-zpl-label-driver/issues/129)
+  tracks the separate work to install and remove a queue.
 - **GUI and installed-scheduler criteria** need a supervised Mac session —
   [#80](https://github.com/bherila/macos-zpl-label-driver/issues/80).
 - **Hardware and release criteria** need the printer and a release gate —
