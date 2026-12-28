@@ -735,7 +735,7 @@ class CommittedClassificationTests(unittest.TestCase):
             sorted(k for k, v in self.assigned.items() if v == 'automated-preflight'),
             ['M0-AC07', 'M0-AC08', 'M0-AC11', 'M6-AC01'])
         swift_backed = sorted(k for k, v in self.assigned.items() if v == 'automated-swift')
-        self.assertEqual(len(swift_backed), 20)
+        self.assertEqual(len(swift_backed), 17)
         # M2-AC09, M4-AC02 and M4-AC13 left this surface on 2026-11-10: their evidence is under LabelMac.
         for moved in ("M2-AC09", "M4-AC02", "M4-AC13"):
             self.assertNotIn(moved, swift_backed)
@@ -753,14 +753,14 @@ class CommittedClassificationTests(unittest.TestCase):
             self.assertNotIn(darwin_only, preflight)
 
     def test_the_macos_only_a_level_rows_are_not_on_a_portable_surface(self):
-        """M5-AC12, M2-AC05, M3-AC03, M2-AC09, M4-AC02 and M4-AC13: level A evidence no Linux session can produce.
+        """The macOS worker, editor, profile and signing tests require level A evidence no Linux session can produce.
 
         Two different mistakes put them on portable surfaces and both came from naming
         something other than the executor. M5-AC12 was on automated-preflight because
         check_native_artifacts.py carries signing-mode rules in Python -- but that module
         validates captures, its unit tests feed it synthetic ones, and the default and the
         Developer-ID refusal are decided by scripts/build-local-app.sh, which exits unless
-        `uname -s` is Darwin and which only scripts/ci-swift.sh invokes. A grep across
+        `uname -s` is Darwin for a successful build. A grep across
         Packages/*/Sources and Packages/*/Tests for a Swift implementation returns nothing,
         which is a correct answer to the wrong question. M2-AC05 and M3-AC03 were on
         automated-swift, a surface whose runsOn offers a portable Linux session, while the
@@ -771,7 +771,8 @@ class CommittedClassificationTests(unittest.TestCase):
         map restating itself.
         """
         macos_only = sorted(k for k, v in self.assigned.items() if v == 'automated-macos')
-        self.assertEqual(macos_only, ['M2-AC05', 'M2-AC09', 'M3-AC03', 'M4-AC02', 'M4-AC13', 'M5-AC12'])
+        self.assertEqual(macos_only, ['M2-AC02', 'M2-AC05', 'M2-AC09', 'M3-AC03', 'M4-AC02',
+                                      'M4-AC07', 'M4-AC08', 'M4-AC13', 'M5-AC12'])
         surface = self.definitions['automated-macos']
         self.assertEqual(surface['level'], 'A')
         self.assertEqual(surface['reach'], surfaces.REACH_SELECTED)
@@ -779,7 +780,7 @@ class CommittedClassificationTests(unittest.TestCase):
         # Same host, different prescribed level, so they cannot be one surface.
         self.assertNotEqual(surface['runsOn'], self.definitions['macos-native']['runsOn'])
 
-        # M5-AC12's executor: bash, Darwin-gated, called from one place.
+        # M5-AC12's executor: the full build requires Darwin.
         app = (surfaces.ROOT / 'scripts/build-local-app.sh').read_text(encoding='utf-8')
         self.assertIn('signing_mode="local-adhoc"', app)
         self.assertIn('Developer-ID signing is not configured', app)
@@ -792,6 +793,9 @@ class CommittedClassificationTests(unittest.TestCase):
             if path.is_file() and 'build-local-app.sh' in path.read_text(
                 encoding='utf-8', errors='ignore') and path.name != 'build-local-app.sh')
         self.assertEqual(callers, ['scripts/ci-swift.sh'])
+        editor = (surfaces.ROOT / 'Packages/LabelMac/Tests/LabelMacTests/WorkflowEditorTests.swift').read_text()
+        self.assertIn('testOriginalInkWithIdenticalAnalysisControlsPackedPreviewAndGraphic', editor)
+        self.assertIn('testPathAndCommandLikeProfileValuesAreInert', editor)
 
         # M2-AC05 and M3-AC03: the evidence the ledger actually binds is under LabelMac, and
         # only ci-swift.sh runs that package's suite.

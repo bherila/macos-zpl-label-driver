@@ -43,14 +43,14 @@ the one being reviewed.
 
 | Surface | Level | Where a pass can be obtained | Which PRs reach it | Criteria |
 |---|---|---|---|---|
-| `automated-swift` | A | the LabelCore Swift suite and `run-accelerator-checks.py` | every ordinary PR | 20 |
+| `automated-swift` | A | the LabelCore Swift suite and `run-accelerator-checks.py` | every ordinary PR | 17 |
 | `installed` | I | test Mac with an installed scheduler or helper | none | 18 |
 | `gui` | I | test Mac, interactive supervised session | none | 11 |
 | `physical` | H | the named GC420d over USB | none | 8 |
 | `macos-native` | I | hosted `macos-26` CI, noninteractive | only Swift-affecting PRs | 7 |
 | `automated-preflight` | A | the always-running repository-preflight job: `check_repo.py` and `scripts/tests` | every ordinary PR | 4 |
 | `config` | C | repository and CI inspection on the pull request under review | every ordinary PR | 4 |
-| `automated-macos` | A | `scripts/ci-swift.sh` on an Apple Silicon macOS host | only Swift-affecting PRs | 6 |
+| `automated-macos` | A | `scripts/ci-swift.sh` on an Apple Silicon macOS host | only Swift-affecting PRs | 9 |
 | `release` | R | the release gate | none | 3 |
 | `accessory` | H | a printer that actually has the cutter or peeler under test | none | 2 |
 | `benchmark` | I | the named reference Mac, release build, retained baseline commit | none | 2 |
@@ -82,7 +82,7 @@ suite decide: M0-AC07 and M0-AC08 (action pinning, workflow configuration, links
 documents and progress consistency, all in `check_repo.py`), M0-AC11 (`check_reference_target.py`,
 plus the `Package.swift` minimum and runner assertions `check_repo.py` makes by reading those
 manifests as text rather than building them) and M6-AC01 (the requirement-to-evidence mapping
-`traceability_report.py` and `evidence_currency.py` build). `automated-swift` holds twenty-three --
+`traceability_report.py` and `evidence_currency.py` build). `automated-swift` originally held twenty-three --
 M0-AC03, eight M2 rows, six M3 rows and the eight M4 rows -- whose evidence is produced by the
 portable `LabelCore` suite or by `run-accelerator-checks.py`. A row citing both executors, as
 M2-AC13 does, takes `automated-swift`: the claim a Python test cannot make on its own decides the
@@ -98,7 +98,7 @@ request that does not select that job obtains no release-configuration result fo
 split by executor still stands, because the executors of the other two surfaces did not move.
 
 `automated-macos` is the third, and it exists because naming a *language* is not naming an
-**executor**. It holds the three level `A` rows no portable session can obtain at all. M2-AC05 binds
+**executor**. It originally held the three level `A` rows no portable session can obtain at all. M2-AC05 binds
 `OfflineRenderWorkerTests`, `OfflineExtractionWorkerTests` and `WorkerBitmapBindingTests`, and
 M3-AC03 binds `ProfileBoundFinishingJobPlanTests`; all four are under `Packages/LabelMac`, which
 does not build on Linux, and `xcrun swift test --package-path Packages/LabelMac` appears only in
@@ -107,7 +107,7 @@ that cannot produce their pass. M5-AC12 sat on `automated-preflight` because
 `check_native_artifacts.py` carries signing-mode rules in Python -- but that module is the checker,
 it validates captures, and its unit tests exercise synthetic ones. The signing-mode default and the
 Developer-ID refusal are decided by `scripts/build-local-app.sh`, which exits 2 unless `uname -s` is
-`Darwin` and is invoked from exactly one place, `scripts/ci-swift.sh`, inside the gated macOS job. A
+`Darwin` for an actual build. The full build runs inside the gated macOS job. A
 grep across `Packages/*/Sources` and `Packages/*/Tests` for a Swift implementation of that rule
 returns nothing, which is a correct answer to the wrong question: the executor is bash. All three
 share one surface because they give one answer to the question a surface asks -- the pass is
@@ -118,7 +118,12 @@ run a Darwin-gated script. `automated-macos` is not `macos-native`, which is lev
 a surface must declare the level its criteria prescribe, so two surfaces may share a host and differ
 in level exactly as `config` and `config-experiment` share a location and differ in reach.
 
-**Reclassified 2026-11-10 (issue #130).** M2-AC09, M4-AC02 and M4-AC13 moved from `automated-swift` to `automated-macos`: the tests that establish their claims (the renderer's refusals, the planned-extraction rotation and bound tests, the three-reference pipeline) are under `Packages/LabelMac`, which does not build on Linux, so a portable session reaches only the LabelCore half of each row. `automated-swift` now holds twenty and `automated-macos` six. The guard test that refuses a ledger record citing a LabelMac path on `automated-swift` exposed it.
+**Reclassified 2026-12-28 (#130).** M2-AC02, M4-AC07 and M4-AC08 now exercise the
+original PDF worker, packed preview and profile store in `WorkflowEditorTests`. This leaves 17
+portable Swift rows and nine macOS automation rows. The portable signing test can check the
+Developer-ID refusal before host detection. Verifying a default ad-hoc build still needs macOS.
+
+**Reclassified 2026-11-10 (issue #130).** M2-AC09, M4-AC02 and M4-AC13 moved from `automated-swift` to `automated-macos`: the tests that establish their claims (the renderer's refusals, the planned-extraction rotation and bound tests, the three-reference pipeline) are under `Packages/LabelMac`, which does not build on Linux, so a portable session reaches only the LabelCore half of each row. `automated-swift` then held twenty and `automated-macos` six. The guard test that refuses a ledger record citing a LabelMac path on `automated-swift` exposed it.
 
 
 Nine surfaces exist because a single flag was carrying both questions. `config-experiment` holds
@@ -144,7 +149,7 @@ is [`ACCEPTANCE-EVIDENCE.json`](ACCEPTANCE-EVIDENCE.json), and a surface here is
 there. Reachable is not validated: sitting on a surface a pull request reaches is not a pass, and
 the figures below count places, not results.
 
-28 of 90 criteria sit on a surface every ordinary pull request reaches, 13 of 90 only when the pull
+25 of 90 criteria sit on a surface every ordinary pull request reaches, 16 of 90 only when the pull
 request's changed paths select that surface, and 49 of 90 need a separate named session.
 
 

@@ -10,7 +10,7 @@ if [[ $# -eq 1 && ( "$1" == --install || "$1" == --run ) ]]; then
     echo "Run as your normal user without sudo." >&2
     exit 2
   fi
-elif [[ "${1:-}" == "--signing-mode" && -n "${2:-}" && -z "${3:-}" ]]; then
+elif [[ "${1:-}" == "--signing-mode" && -n "${2:-}" && $# -eq 2 ]]; then
   signing_mode="$2"
 elif [[ $# -ne 0 ]]; then
   echo "Usage: $0 [--install|--run|--signing-mode local-adhoc|developer-id]" >&2
