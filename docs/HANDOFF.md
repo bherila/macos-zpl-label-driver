@@ -1,4 +1,12 @@
-# Offline setup app installation — 2026-12-27 (latest)
+# Evidence after the offline app install — 2026-12-27 (latest)
+
+- [#185](https://github.com/bherila/macos-zpl-label-driver/pull/185) merged as `fa97b1b`.
+  All four checks passed. All 102 references across ten records matched on merged main.
+  See the [receipt](validation/EVIDENCE-RESEAL-AFTER-LOCAL-APP-INSTALL-2026-12-27.md).
+- No new acceptance claims. Next, test the editor with a synthetic PDF. Queue installation
+  remains separate in [#129](https://github.com/bherila/macos-zpl-label-driver/issues/129).
+
+# Offline setup app installation — 2026-12-27
 
 - Source `51dcd7adccf7` adds first-install and launch shortcuts for the offline editor (M5.1 and M5.6).
   No acceptance boxes changed. A user-local app copy grants no scheduler or hardware capability.
