@@ -103,9 +103,13 @@ def installed_revision(app: Path) -> str | None:
 
 def refusal_to_replace(repository: Path, installed: str | None, commit: str, tag: str) -> str | None:
     """Why an update isn't needed, or None to go ahead. An update never moves to older source."""
-    match = REVISION.fullmatch(installed or "")
+    if installed is None:
+        return None
+    match = REVISION.fullmatch(installed)
     if not match:
-        return None  # Not installed, or built without a known revision.
+        raise UpdateError(
+            "The installed app does not say which source it was built from, so it may be newer. "
+            "Move the app to the Trash to install the release instead.")
     known = subprocess.run(
         ["git", "-C", str(repository), "rev-parse", "--verify", "--quiet", f"{match[1]}^{{commit}}"],
         capture_output=True, text=True)

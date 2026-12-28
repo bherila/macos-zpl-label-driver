@@ -72,9 +72,9 @@ class UpdateTests(unittest.TestCase):
 
     def install_app(self, revision):
         contents = self.root / "Applications" / updater.APP_NAME / "Contents"
-        contents.mkdir(parents=True)
+        contents.mkdir(parents=True, exist_ok=True)
         with (contents / "Info.plist").open("wb") as file:
-            plistlib.dump({"LabelBuildRevision": revision}, file)
+            plistlib.dump({} if revision is None else {"LabelBuildRevision": revision}, file)
 
     def update(self, reply=None, checkout=None):
         return updater.update(checkout or self.checkout, str(self.project), reply or answer(),
@@ -108,6 +108,14 @@ class UpdateTests(unittest.TestCase):
         with self.assertRaisesRegex(updater.UpdateError, "may be newer"):
             self.update()
         self.assertEqual(self.installs, [])
+
+    def test_refuses_an_app_that_does_not_name_its_source(self):
+        for revision in ("unknown", "", "main", 7, None):
+            with self.subTest(revision=revision):
+                self.install_app(revision)
+                with self.assertRaisesRegex(updater.UpdateError, "does not say which source"):
+                    self.update()
+                self.assertEqual(self.installs, [])
 
     def test_refuses_a_tag_outside_main(self):
         self.git(self.project, "checkout", "-q", "-b", "side", self.old)

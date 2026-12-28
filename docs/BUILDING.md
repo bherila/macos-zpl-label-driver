@@ -145,7 +145,8 @@ This leaves saved workflows alone. Move the old app aside before reinstalling, o
 `make update` runs only when you ask. It looks up the latest published release on GitHub, builds that
 tag from source in a temporary worktree and swaps it in for the installed app, which goes to the Trash.
 Your checkout is left as it is and no binary is downloaded. It accepts only a `v1.2.3` tag that is on
-`main`, never replaces the app with older source, and stops if the app is open. Until a release is
+`main`, never replaces the app with older source or an app whose source it can't identify, and stops if the
+app is open. Until a release is
 published it says so and changes nothing. It never touches a printer queue.
 
 `make test` runs the Python and LabelCore tests, plus LabelMac tests on macOS.
