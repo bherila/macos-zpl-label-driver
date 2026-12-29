@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Label Test Queue (discards jobs)</title>
+  <options customize="never" require-scripts="true" hostArchitectures="arm64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <allowed-os-versions><os-version min="26.0"/></allowed-os-versions>
+  <installation-check script="notInstalledYet()"/>
+  <script><![CDATA[
+    function notInstalledYet() {
+      if (!system.files.fileExistsAtPath('/Library/Printers/LabelPrinterDriver-TestQueue')) return true;
+      my.result.title = 'Already installed';
+      my.result.message = 'Uninstall the label test queue first. BUILDING.md says how.';
+      my.result.type = 'Fatal';
+      return false;
+    }
+  ]]></script>
+  <choices-outline><line choice="queue"/></choices-outline>
+  <choice id="queue" visible="false" title="Label Test Queue"><pkg-ref id="@PACKAGE_ID@"/></choice>
+  <pkg-ref id="@PACKAGE_ID@" version="@VERSION@" onConclusion="none">component.pkg</pkg-ref>
+</installer-gui-script>

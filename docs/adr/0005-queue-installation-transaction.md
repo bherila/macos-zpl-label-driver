@@ -227,6 +227,21 @@ address has been tried on the test Mac. No app, tool or package uses it, so noth
 - *An unsigned filter* is found only after it is written, and the automatic cleanup will not delete a
   file that fails its checks. That leaves the folder for a manual check, so a package must verify the signature first.
 
+**B4. The package (added 2026-12-28).** `scripts/make-test-queue-pkg.sh` builds an unsigned Installer package for one queue
+that discards its jobs. It is the first thing that can install anything, on this decision's option B. It is a test of
+the installation path and not the product, and B3's refusal of a printer destination applies to it.
+
+- *Who writes what.* Installer itself writes only the private folder of the A3 lock, with the installer tool in it. The
+  package's script then has the tool run the transaction, which writes the filter, printer description, receipt and queue.
+  The tool verifies the filter's signature before it writes anything. If that fails, it takes the package's own files
+  and package receipt away again.
+- *Uninstalling* is the same tool, which stays in that folder and needs neither the app nor the package (D19). The
+  queue's name is random, so it has to come from the receipt. The tool therefore accepts only a receipt that otherwise equals what
+  this installer writes: its paths, owners, permissions, discard destination and name pattern are fixed in the tool.
+- *An existing installation* stops the package before Installer replaces anything. There is no update path yet (B2).
+- *Not shown.* A hosted Mac has SIP off and installs from the command line, so neither Gatekeeper's handling of an unsigned
+  package nor SIP is covered. Both need the test Mac.
+
 [#162]: https://github.com/bherila/macos-zpl-label-driver/issues/162
 
 [#80]: https://github.com/bherila/macos-zpl-label-driver/issues/80

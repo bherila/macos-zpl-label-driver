@@ -30,20 +30,28 @@ final class QueueInstallationFilesTests: XCTestCase {
                                filter: filter, description: Self.description)
     }
 
-    private struct Sink: ManagedQueueInstallationSink {
-        let files: QueueInstallationFiles
+    /// Stands in for the scheduler, which outlives any one sink.
+    final class Scheduler {
         var queue: SchedulerQueueState?
+        var hasJobs = false
+    }
+
+    struct Sink: ManagedQueueInstallationSink {
+        let files: QueueInstallationFiles
+        var scheduler = Scheduler()
         let filter: PlannedFileArtifact
 
         func observeQueue(_: PlannedSchedulerQueue) -> SchedulerQueueObservation {
-            queue.map { .present($0) } ?? .confirmedAbsent
+            scheduler.queue.map { .present($0) } ?? .confirmedAbsent
         }
-        func removalReadiness(for _: PlannedSchedulerQueue) -> QueueRemovalReadiness { .idle }
+        func removalReadiness(for _: PlannedSchedulerQueue) -> QueueRemovalReadiness {
+            scheduler.hasJobs ? .jobsOutstanding : .idle
+        }
         mutating func createQueue(
             _: PlannedSchedulerQueue, describedBy description: PlannedFileArtifact,
             deliveringTo destination: QueueDestination, incarnation: SchedulerQueueIncarnation
         ) throws -> SchedulerQueueAcquisition {
-            queue = SchedulerQueueState(
+            scheduler.queue = SchedulerQueueState(
                 incarnation: incarnation, destination: .known(destination),
                 printerDescription: .known(try SchedulerQueueDescriptionIdentity(describedBy: description)),
                 invokedFilter: .known(try PrinterDescriptionFilterBinding(invoking: filter)))
@@ -54,7 +62,7 @@ final class QueueInstallationFilesTests: XCTestCase {
             andDestinationMatches _: QueueDestination, andDescriptionMatches _: SchedulerQueueDescriptionIdentity,
             andFilterBindingMatches _: PrinterDescriptionFilterBinding
         ) throws -> SchedulerQueueRemoval {
-            queue = nil
+            scheduler.queue = nil
             return .removed
         }
         func observeFile(at path: AbsolutePath) -> FileArtifactObservation { files.observeFile(at: path) }
@@ -138,7 +146,7 @@ final class QueueInstallationFilesTests: XCTestCase {
 
         // A later run knows only the plan and the receipt on disk.
         var later = Sink(files: try QueueInstallationFiles(intent: intent, payload: nil, owner: geteuid(), group: getegid()),
-                         queue: sink.queue, filter: intent.filter)
+                         scheduler: sink.scheduler, filter: intent.filter)
         guard case .rolledBack = try uninstall(&later, intent, id) else { return XCTFail("not removed") }
         XCTAssertEqual(try names(parent), [])
     }
@@ -152,7 +160,7 @@ final class QueueInstallationFilesTests: XCTestCase {
             }
             XCTAssertEqual(reason, .stagedArtifactInvalid(.filterExecutable, .codeSignatureInvalid))
         }
-        XCTAssertNil(sink.queue)
+        XCTAssertNil(sink.scheduler.queue)
         // Its cleanup refuses a file that fails validation, so the folder stays and is reported.
         XCTAssertEqual(try names(root), ["OWNERSHIP", "filter"])
     }

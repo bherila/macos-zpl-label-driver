@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /Library/Printers/LabelPrinterDriver-Coordination/label-queue-installer install "$(dirname "$0")/payload"

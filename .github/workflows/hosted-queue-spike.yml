@@ -29,6 +29,18 @@ jobs:
       - name: Queue tests against the system scheduler
         run: bash scripts/test-scheduler-queue.sh
 
+  # The test queue's package, installed and uninstalled with Installer. Expected to pass.
+  queue-package:
+    name: queue-package-macos-26
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and uninstall the package
+        run: bash scripts/test-queue-pkg.sh
+
   spike:
     name: hosted-queue-spike-macos-26
     runs-on: macos-26

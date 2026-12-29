@@ -1,4 +1,18 @@
-# Evidence after the installer sink — 2026-12-28 (latest)
+# Test queue package and uninstaller — 2026-12-28 (latest)
+
+- For #129, `scripts/make-test-queue-pkg.sh` builds an unsigned Installer package for one queue that **discards every job**,
+  with an uninstaller that works without the app or the package. ADR 0005 B4 says how it behaves, `BUILDING.md` how to use
+  it. A printer destination is still refused. It is the first thing here that can change a real Mac, so **merging it and
+  installing it both wait for the maintainer**.
+- At `ea2c591` the package was installed, refused a second time, uninstalled and installed again on a hosted Mac
+  ([run 52396529712](https://github.com/bherila/macos-zpl-label-driver/actions/runs/52396529712)), and the hosted `macos-26`
+  build and tests passed. Later runs are listed in [#194](https://github.com/bherila/macos-zpl-label-driver/pull/194).
+- Not run: a real Mac, the Installer window, Gatekeeper and SIP (hosted Macs have it off), and a job printed through the
+  queue. No acceptance row changed. All evidence records need a re-seal after merge.
+- Next, on the test Mac: open the package in Installer, uninstall it, and see whether the `usb` backend finds the GC420d
+  without a serial number (D24). A printer destination and the product's filter come after that.
+
+# Evidence after the installer sink — 2026-12-28
 
 - #192 merged as `6c73074` and #193 as `285bd1d`. All 168 references across fifteen records matched on merged main and
   their source bindings moved. The M2-AC12 benchmark was not measured again.

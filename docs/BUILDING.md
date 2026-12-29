@@ -211,6 +211,28 @@ directory and leaves the system's alone. On macOS it uses the system's scheduler
 in `/Library/Printers`, so it refuses to run anywhere but a GitHub-hosted runner; the manual *Hosted queue spike*
 workflow runs it there. Every queue it makes discards its jobs.
 
+## Test queue package
+
+```sh
+bash scripts/make-test-queue-pkg.sh
+```
+
+This builds `Label Test Queue.pkg` in a new folder under `artifacts/` and installs nothing. The package adds one
+print queue that **discards every job** and is left stopped. It is for testing installation and does not print to a
+printer. It is not signed with a Developer ID. **Installing it on a real Mac needs the maintainer's go-ahead** (#80 Part B).
+
+To uninstall it, with or without this checkout:
+
+```sh
+sudo /Library/Printers/LabelPrinterDriver-Coordination/label-queue-installer uninstall
+```
+
+It refuses while the queue has jobs, and stops if a file or the queue was changed. The scheduler keeps the removed
+queue's definition in its own backup, `printers.conf.O`.
+
+`scripts/test-queue-pkg.sh` installs and uninstalls the package for real, so it refuses to run anywhere but a
+GitHub-hosted runner. The manual *Hosted queue spike* workflow runs it there.
+
 ## Before you commit
 
 `MANIFEST.sha256` covers every tracked file and CI enforces it. Stage your files first — the refresh reads
