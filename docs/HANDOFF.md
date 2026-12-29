@@ -1,4 +1,12 @@
-# Test queue package and uninstaller — 2026-12-28 (latest)
+# Evidence after the test queue package — 2026-12-29 (latest)
+
+- The maintainer approved merging #194, which merged as `fae3846`. All 168 references across fifteen records
+  matched on merged main and their source bindings moved. The M2-AC12 benchmark was not measured again.
+  See the [receipt](validation/EVIDENCE-RESEAL-AFTER-TEST-QUEUE-PACKAGE-2026-12-29.md).
+- No acceptance row changed. The merge approval does not cover installing the package on a real Mac. The next steps are
+  the test Mac ones listed in the entry below.
+
+# Test queue package and uninstaller — 2026-12-28
 
 - For #129, `scripts/make-test-queue-pkg.sh` builds an unsigned Installer package for one queue that **discards every job**,
   with an uninstaller that works without the app or the package. ADR 0005 B4 says how it behaves, `BUILDING.md` how to use

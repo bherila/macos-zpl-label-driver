@@ -143,7 +143,8 @@
         "EVIDENCE-RESEAL-AFTER-HOSTED-MACOS-SLICES-2026-11-10: seven records (M2-AC04, M2-AC05, M2-AC13, M3-AC03, M4-AC03, M4-AC04, M4-AC05) rebound from 3d5f345 to 3287cc0 after #178-#181; 72 of 72 cited paths matched. A rebind, not a re-verification.",
         "EVIDENCE-RESEAL-AFTER-D21-CORRECTION-2026-11-10: all ten records rebound from 3287cc0 to d623126 after #183 (a DECISIONS.md correction no record cites); 102 of 102 cited paths matched. A rebind, not a re-verification.",
         "EVIDENCE-RESEAL-AFTER-UPDATE-COMMAND-2026-12-28: all fifteen records rebound from 7e9a32f to 40db281 after #190 and #189; 168 of 168 cited references matched. A rebind, not a re-verification; the M2-AC12 benchmark was not measured again.",
-        "EVIDENCE-RESEAL-AFTER-INSTALLER-SINK-2026-12-28: all fifteen records rebound from 40db281 to 285bd1d after #192 and #193; 168 of 168 cited references matched. A rebind, not a re-verification; the M2-AC12 benchmark was not measured again."
+        "EVIDENCE-RESEAL-AFTER-INSTALLER-SINK-2026-12-28: all fifteen records rebound from 40db281 to 285bd1d after #192 and #193; 168 of 168 cited references matched. A rebind, not a re-verification; the M2-AC12 benchmark was not measured again.",
+        "EVIDENCE-RESEAL-AFTER-TEST-QUEUE-PACKAGE-2026-12-29: all fifteen records rebound from 285bd1d to fae3846 after #194; 168 of 168 cited references matched. A rebind, not a re-verification; the M2-AC12 benchmark was not measured again."
       ],
       "blockers": []
     },
